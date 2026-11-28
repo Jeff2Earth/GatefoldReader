@@ -1,48 +1,6 @@
+# Builds the Daily News EPUB. Written in compact one-line form so it survives copy and paste.
 name: Daily news EPUB
-
-on:
-  schedule:
-    - cron: "17 10 * * *"   # every morning, about 5-6 am Eastern
-  workflow_dispatch: {}      # lets you run it by hand from the Actions tab
-
-permissions:
-  contents: write
-  pages: write
-
-concurrency:
-  group: daily-news
-  cancel-in-progress: false
-
-jobs:
-  build:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-
-      - name: Install tools
-        run: pip install feedparser trafilatura ebooklib lxml requests
-
-      - name: Build today's issue
-        run: python news/build_news.py
-
-      - name: Save to the repo
-        run: |
-          git config user.name "gatefold-news-bot"
-          git config user.email "actions@users.noreply.github.com"
-          git add news
-          if git diff --cached --quiet; then
-            echo "Nothing new to save."
-          else
-            git commit -m "Daily news $(date -u +%F)"
-            git push
-          fi
-
-      - name: Ask GitHub Pages to publish
-        continue-on-error: true
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: gh api -X POST "repos/${{ github.repository }}/pages/builds"
+on: {push: {paths: ["news/build_news.py", ".github/workflows/daily-news.yml"]}, schedule: [{cron: "17 10 * * *"}], workflow_dispatch: {}}
+permissions: {contents: write, pages: write}
+concurrency: {group: daily-news, cancel-in-progress: false}
+jobs: {build: {runs-on: ubuntu-latest, steps: [{uses: "actions/checkout@v4"}, {uses: "actions/setup-python@v5", with: {python-version: "3.12"}}, {name: "Install tools", run: "pip install feedparser trafilatura ebooklib lxml requests"}, {name: "Build todays issue", run: "python news/build_news.py"}, {name: "Save to the repo", run: "git config user.name gatefold-news-bot && git config user.email actions@users.noreply.github.com && git add news && (git diff --cached --quiet && echo nothing-new || (git commit -m daily-news && git push))"}, {name: "Ask GitHub Pages to publish", continue-on-error: true, env: {GH_TOKEN: "${{ github.token }}"}, run: "gh api -X POST repos/${{ github.repository }}/pages/builds"}]}}
