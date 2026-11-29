@@ -157,7 +157,7 @@ def real_paragraphs(paras):
     return sum(1 for k, t in paras if k == "p" and len(t) >= 80)
 
 
-GOV_HOSTS = {"nasa": ("nasa.gov",), "noaa": ("noaa.gov",), "nih": ("nih.gov",), "usgs": ("usgs.gov",)}
+GOV_HOSTS = {"nasa": ("nasa.gov",), "noaa": ("noaa.gov",), "nih": ("nih.gov", "nlm.nih.gov"), "usgs": ("usgs.gov", "prd-wret.s3.us-west-2.amazonaws.com", "d9-wret.s3.us-west-2.amazonaws.com")}
 CREDIT_RX = re.compile(r"(?:Image|Photo|Photograph|Illustration)?\s*Credits?\s*:\s*([^\n\r|]{3,140})", re.I)
 CREDIT_OK = re.compile(r"\b(NASA|NOAA|USGS|NIH|NIAID|NCI|NIEHS|NHLBI|NIA|NIMH|NINDS|U\.?S\.? (?:Geological|Navy|Air Force|Army|Coast Guard)|"
                        r"National (?:Aeronautics|Oceanic|Institutes|Science)|JPL|Goddard|Marshall|Ames|Langley|Johnson Space|Kennedy Space|"
@@ -220,7 +220,7 @@ def find_image(src, page_html, page_url):
         p = urlparse(u)
         host = (p.hostname or "").lower()
         if p.scheme == "https" and any(host == h or host.endswith("." + h) for h in hosts) \
-           and not re.search(r"(logo|icon|sprite|avatar|placeholder|default)", u, re.I):
+           and not re.search(r"(logo|icon|sprite|avatar|placeholder|share-default|default-image)", p.path.rsplit("/", 1)[-1], re.I):
             img_url = u
             break
     if not img_url:
@@ -233,6 +233,12 @@ def find_image(src, page_html, page_url):
         if c:
             cred = c
             break
+    if not cred:
+        for m in re.finditer(r"\(\s*((?:NASA|NOAA|USGS|NIH|NIAID|NCI)[^)\n]{0,70})\)|(?:Photo|Image|Illustration)\s*(?:by|:)\s*([^\n.|]{3,80})", text):
+            c = re.sub(r"\s+", " ", (m.group(1) or m.group(2) or "")).strip(" .;")
+            if c and CREDIT_OK.search(c):
+                cred = c
+                break
     if not cred or CREDIT_BAD.search(cred) or not CREDIT_OK.search(cred):
         log(f"  no usable government credit, no picture ({cred!r})")
         return None
