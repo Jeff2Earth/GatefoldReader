@@ -2417,7 +2417,7 @@ html.gf-apple-device body.gf-reading-full #gf-settings-panel{
 
 <style id="gf-footnote-styles">
 .gf-note-marker{font-size:.72em;line-height:0;vertical-align:super;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;}
-.tpage a.gf-ext{color:#1a4fa3!important;text-decoration:underline!important;text-underline-offset:2px;cursor:pointer}
+.tpage a.gf-ext{color:#1a4fa3!important;text-decoration:underline!important;text-underline-offset:2px;cursor:pointer;padding:9px 4px;margin:-9px -4px;-webkit-tap-highlight-color:rgba(26,79,163,.25)}
 .gf-note-marker a{color:inherit!important;text-decoration:underline!important;cursor:pointer;pointer-events:auto!important;position:relative;z-index:3;touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;}
 .gf-inline-note{color:inherit!important;background:none!important;font:inherit!important;text-decoration:none!important;border:none!important;cursor:pointer;pointer-events:auto!important;position:relative;z-index:3;touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;}
 .gf-inline-note-active{background:rgba(210,60,50,.42)!important;border-radius:3px;box-shadow:0 0 0 2px rgba(210,60,50,.55);}
@@ -8879,8 +8879,19 @@ body #gf-search-bar{border-bottom:none!important;border-top:1px solid rgba(198,1
 </script>
 <script id="gf-link-tap">
 (function(){
-var sx=0,sy=0,st=0,tgt=null;
+var sx=0,sy=0,st=0,down=false,lastAsk=0;
 function ext(a){try{var h=a.getAttribute('href')||'';return /^https?:\/\//i.test(h)?a.href:''}catch(e){return ''}}
+function inPage(a){return !!(a&&a.closest&&a.closest('#flipbook,.tpage'))}
+function linkAt(x,y){
+ /* the tapped point first, then a ring around it, so a fingertip that lands beside the text still finds the link */
+ var offs=[[0,0],[0,-10],[0,10],[-10,0],[10,0],[-14,-14],[14,-14],[-14,14],[14,14],[0,-18],[0,18]];
+ for(var i=0;i<offs.length;i++){
+  var el=document.elementFromPoint(x+offs[i][0],y+offs[i][1]);
+  var a=el&&el.closest?el.closest('a[href]'):null;
+  if(a&&inPage(a)&&ext(a))return a;
+ }
+ return null;
+}
 function ask(url){
  var old=document.getElementById('gf-link-ask');if(old)old.remove();
  var host='';try{host=new URL(url).hostname.replace(/^www\./,'')}catch(e){}
@@ -8897,13 +8908,18 @@ function ask(url){
  d.addEventListener('click',function(e){if(e.target===d)d.remove()});
  r.appendChild(no);r.appendChild(ok);b.appendChild(p);b.appendChild(h);b.appendChild(r);d.appendChild(b);document.body.appendChild(d);
 }
-document.addEventListener('pointerdown',function(e){sx=e.clientX;sy=e.clientY;st=Date.now();var a=e.target&&e.target.closest?e.target.closest('a[href]'):null;tgt=(a&&a.closest('#flipbook,.tpage')&&ext(a))?a:null},true);
-document.addEventListener('click',function(e){var a=e.target&&e.target.closest?e.target.closest('a[href]'):null;if(a&&a.closest('#flipbook,.tpage')&&ext(a)){e.preventDefault();e.stopPropagation()}},true);
+function open_(a){var now=Date.now();if(now-lastAsk<600)return;lastAsk=now;ask(ext(a))}
+document.addEventListener('pointerdown',function(e){down=true;sx=e.clientX;sy=e.clientY;st=Date.now()},true);
 document.addEventListener('pointerup',function(e){
- var a=tgt;tgt=null;if(!a)return;
- if(Math.abs(e.clientX-sx)>10||Math.abs(e.clientY-sy)>10||Date.now()-st>400)return;
- try{var s=window.getSelection();if(s&&String(s).length>0)return}catch(x){}
- ask(ext(a));
+ if(!down)return;down=false;
+ if(Math.abs(e.clientX-sx)>18||Math.abs(e.clientY-sy)>18||Date.now()-st>500)return;
+ if(document.getElementById('gf-link-ask'))return;
+ var a=linkAt(e.clientX,e.clientY);
+ if(a)open_(a);
+},true);
+document.addEventListener('click',function(e){
+ var a=e.target&&e.target.closest?e.target.closest('a[href]'):null;
+ if(a&&inPage(a)&&ext(a)){e.preventDefault();e.stopPropagation();if(!document.getElementById('gf-link-ask'))open_(a)}
 },true);
 })();
 </script>
