@@ -6723,6 +6723,7 @@ body.gf-tts-on #gfm-back,body.gf-tts-on #gfm-btn{display:none!important;}
   rate=ttsRateStored();syncRateUI();
   var eng=detectEngine();
   if(!eng){toast('TTS unavailable','#c00',3000);return;}
+  if(_closedCover()){_openCoverThenRead();return}
   var text=extractText();
   if(!text){toast('TTS: no text found','#c00',3000);return;}
   chunks=chunkify(text);ci=0;pendTurn=false;
