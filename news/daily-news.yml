@@ -1,0 +1,6 @@
+# Builds the Daily News EPUB. Written in compact one-line form so it survives copy and paste.
+name: Daily news EPUB
+on: {push: {paths: ["news/build_news.py", ".github/workflows/daily-news.yml"]}, schedule: [{cron: "17 10 * * *"}, {cron: "43 11 * * *"}, {cron: "21 14 * * *"}], workflow_dispatch: {}}
+permissions: {contents: write, pages: write}
+concurrency: {group: daily-news, cancel-in-progress: false}
+jobs: {build: {runs-on: ubuntu-latest, steps: [{uses: "actions/checkout@v4"}, {uses: "actions/setup-python@v5", with: {python-version: "3.12"}}, {name: "Install tools", run: "pip install feedparser trafilatura ebooklib lxml requests pillow"}, {name: "Build todays issue", run: "python news/build_news.py"}, {name: "Save to the repo", run: "git config user.name gatefold-news-bot && git config user.email actions@users.noreply.github.com && git add news && (git diff --cached --quiet && echo nothing-new || (git commit -m daily-news && git push))"}, {name: "Ask GitHub Pages to publish", continue-on-error: true, env: {GH_TOKEN: "${{ github.token }}"}, run: "gh api -X POST repos/${{ github.repository }}/pages/builds"}]}}
