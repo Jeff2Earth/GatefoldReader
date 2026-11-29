@@ -6394,9 +6394,19 @@ body.gf-tts-on #gfm-back,body.gf-tts-on #gfm-btn{display:none!important;}
  /* ---- toggle (also the bootstrap stub — defined before any early return) ---- */
  /* A closed book shows only its cover (page 1 alone on the right).  Reading starts by opening the cover; the spread that opens is then read from its left page, like any page turn. */
  function _closedCover(){
-  try{var J=$j(),f=document.getElementById("flipbook");if(!J||!f)return false;
-   var t=J(f),pg=Number(t.turn("page"))||0,v=t.turn("view")||[];
-   return pg<=1}catch(e){return false}
+  /* The closed cover and the first open spread both report page 1, so ask the page itself: is the hard cover showing on screen right now? */
+  try{
+   var els=document.querySelectorAll(".gf-thick-cover");
+   for(var k=0;k<els.length;k++){
+    var el=els[k],cs=getComputedStyle(el);
+    if(cs.display==="none"||cs.visibility==="hidden")continue;
+    var r=el.getBoundingClientRect();
+    if(r.width<60||r.height<60||r.right<=0||r.left>=window.innerWidth)continue;
+    var pts=document.elementsFromPoint(r.left+r.width/2,r.top+r.height/2);
+    for(var m=0;m<pts.length;m++){var pg=pts[m].closest&&pts[m].closest(".tpage");if(pg){if(el===pg||el.contains(pg))return true;break}}
+   }
+  }catch(e){}
+  return false;
  }
  function _openCoverThenRead(){
   var J=$j(),f=document.getElementById("flipbook");
@@ -6688,6 +6698,14 @@ body.gf-tts-on #gfm-back,body.gf-tts-on #gfm-btn{display:none!important;}
    }
   },0)
  }
+ /* Going back to the closed cover while Read Aloud is playing: there is nothing to read there, so stop instead of reading the cover art.
+    Needs two checks in a row, so a page that is still mid-turn never counts. */
+ (function(){var hits=0;setInterval(function(){
+  try{
+   if(state===ST.PLAY&&!pendTurn&&!_preHold&&_closedCover()){hits++;if(hits>=2){hits=0;stop(false,'cover-closed')}}
+   else hits=0;
+  }catch(e){hits=0}
+ },600)})();
  /* Keep turned.gftts bound to whichever #flipbook element is currently in the DOM.
     The app destroys and recreates #flipbook each time a book is loaded, so a bind-once
     approach silently drops onto a stale element.  Every 600 ms we check; if the element
