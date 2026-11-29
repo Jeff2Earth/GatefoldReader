@@ -6423,7 +6423,6 @@ body.gf-tts-on #gfm-back,body.gf-tts-on #gfm-btn{display:none!important;}
   rate=ttsRateStored();syncRateUI();
   showBar();
   var _bm=ttsBmGet();
-  try{var _dJ=$j(),_dF=document.getElementById("flipbook"),_dT=_dJ(_dF);toast('DIAG toggle: page='+_dT.turn("page")+' view='+JSON.stringify(_dT.turn("view"))+' display='+_dT.turn("display")+' closed='+_closedCover()+' bm='+(_bm?_bm.page:'none'),'#357',6000)}catch(e){toast('DIAG err '+e.message,'#c00',6000)}
   if(_closedCover()&&(!_bm||_bm.page===_ttsPage())){_openCoverThenRead();return}
   if(_bm&&_bm.a){
    _alignFind(_bm.a,function(ok){
@@ -6724,7 +6723,6 @@ body.gf-tts-on #gfm-back,body.gf-tts-on #gfm-btn{display:none!important;}
   rate=ttsRateStored();syncRateUI();
   var eng=detectEngine();
   if(!eng){toast('TTS unavailable','#c00',3000);return;}
-  try{var _dJ=$j(),_dF=document.getElementById("flipbook"),_dT=_dJ(_dF);toast('DIAG start: page='+_dT.turn("page")+' view='+JSON.stringify(_dT.turn("view"))+' display='+_dT.turn("display")+' closed='+_closedCover(),'#357',4000)}catch(e){toast('DIAG err '+e.message,'#c00',4000)}
   if(_closedCover()){_openCoverThenRead();return}
   var text=extractText();
   if(!text){toast('TTS: no text found','#c00',3000);return;}
