@@ -6391,6 +6391,20 @@ body.gf-tts-on #gfm-back,body.gf-tts-on #gfm-btn{display:none!important;}
  }
 
  /* ---- toggle (also the bootstrap stub — defined before any early return) ---- */
+ /* A closed book shows only its cover (page 1 alone on the right).  Reading starts by opening the cover; the spread that opens is then read from its left page, like any page turn. */
+ function _closedCover(){
+  try{var J=$j(),f=document.getElementById("flipbook");if(!J||!f)return false;
+   var v=J(f).turn("view")||[];return v.length===2&&v[0]===0&&v[1]===1}catch(e){return false}
+ }
+ function _openCoverThenRead(){
+  var J=$j(),f=document.getElementById("flipbook");
+  chunks=[];ci=0;_ttsSkipCt=0;_preHold=false;_preView=null;
+  state=ST.PLAY;updateBar();
+  pendTurn=true;   /* set BEFORE turn("next"): the turned event can fire synchronously */
+  try{J(f).turn("next")}catch(e){pendTurn=false;stop(false,'cv-ex');return}
+  clearTimeout(_pendTurnT);
+  _pendTurnT=setTimeout(function(){if(pendTurn){pendTurn=false;_pendTurnT=0;stop(false,'cv-tmo')}},3000)
+ }
  window.gfTtsToggle=function(){
   var now=Date.now();
   if(now-_ttsToggleTs<400)return;
@@ -6422,6 +6436,7 @@ body.gf-tts-on #gfm-back,body.gf-tts-on #gfm-btn{display:none!important;}
     ttsShowResume(_bm);return;
    }else{
     /* Same page — silently resume from saved chunk */
+    if(_closedCover()){_openCoverThenRead();return}
     var text=extractText();
     if(text){
      try{chunks=chunkify(text);}catch(e){chunks=[text];}
@@ -6430,6 +6445,7 @@ body.gf-tts-on #gfm-back,body.gf-tts-on #gfm-btn{display:none!important;}
     return;
    }
   }
+  if(_closedCover()){_openCoverThenRead();return}
   var text=extractText();
   if(text){
    try{chunks=chunkify(text);}catch(e){chunks=[text];}
@@ -8837,6 +8853,36 @@ body #gf-search-bar{border-bottom:none!important;border-top:1px solid rgba(198,1
  /* Safety net: a tab is never allowed to stay hidden for more than a few seconds, whatever the page-flip engine does. */
  setInterval(function(){try{if(hidSince&&Date.now()-hidSince>2500){if(tt){clearTimeout(tt);tt=0}release()}}catch(_){}},400);
  setInterval(tick,30)
+})();
+</script>
+<script id="gf-link-tap">
+(function(){
+var sx=0,sy=0,st=0,tgt=null;
+function ext(a){try{var h=a.getAttribute('href')||'';return /^https?:\/\//i.test(h)?a.href:''}catch(e){return ''}}
+function ask(url){
+ var old=document.getElementById('gf-link-ask');if(old)old.remove();
+ var host='';try{host=new URL(url).hostname.replace(/^www\./,'')}catch(e){}
+ var d=document.createElement('div');d.id='gf-link-ask';
+ d.style.cssText='position:fixed;left:0;right:0;bottom:0;top:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.45);font-family:system-ui,sans-serif';
+ var b=document.createElement('div');b.style.cssText='background:#fff;color:#222;border-radius:14px;padding:18px 20px;max-width:320px;width:86%;box-shadow:0 8px 30px rgba(0,0,0,.4);text-align:center';
+ var p=document.createElement('div');p.style.cssText='font-size:16px;margin-bottom:6px;font-weight:600';p.textContent='Open this link?';
+ var h=document.createElement('div');h.style.cssText='font-size:13px;color:#555;margin-bottom:14px;word-break:break-all';h.textContent=host||url;
+ var r=document.createElement('div');r.style.cssText='display:flex;gap:10px;justify-content:center';
+ function btn(t,pri){var x=document.createElement('button');x.textContent=t;x.style.cssText='flex:1;padding:10px;font-size:15px;border-radius:8px;border:1px solid #888;background:'+(pri?'#2a6cdf':'#eee')+';color:'+(pri?'#fff':'#222');return x}
+ var ok=btn('Open',1),no=btn('Cancel',0);
+ no.onclick=function(){d.remove()};
+ ok.onclick=function(){d.remove();try{window.open(url,'_blank','noopener')}catch(e){}};
+ d.addEventListener('click',function(e){if(e.target===d)d.remove()});
+ r.appendChild(no);r.appendChild(ok);b.appendChild(p);b.appendChild(h);b.appendChild(r);d.appendChild(b);document.body.appendChild(d);
+}
+document.addEventListener('pointerdown',function(e){sx=e.clientX;sy=e.clientY;st=Date.now();var a=e.target&&e.target.closest?e.target.closest('a[href]'):null;tgt=(a&&a.closest('#flipbook,.tpage')&&ext(a))?a:null},true);
+document.addEventListener('click',function(e){var a=e.target&&e.target.closest?e.target.closest('a[href]'):null;if(a&&a.closest('#flipbook,.tpage')&&ext(a)){e.preventDefault();e.stopPropagation()}},true);
+document.addEventListener('pointerup',function(e){
+ var a=tgt;tgt=null;if(!a)return;
+ if(Math.abs(e.clientX-sx)>10||Math.abs(e.clientY-sy)>10||Date.now()-st>400)return;
+ try{var s=window.getSelection();if(s&&String(s).length>0)return}catch(x){}
+ ask(ext(a));
+},true);
 })();
 </script>
 <script id="gf-kk-cleanup">(function(){
