@@ -6396,14 +6396,14 @@ body.gf-tts-on #gfm-back,body.gf-tts-on #gfm-btn{display:none!important;}
  function _closedCover(){
   try{var J=$j(),f=document.getElementById("flipbook");if(!J||!f)return false;
    var t=J(f),pg=Number(t.turn("page"))||0,v=t.turn("view")||[];
-   return pg<=1&&v.length===2}catch(e){return false}
+   return pg<=1}catch(e){return false}
  }
  function _openCoverThenRead(){
   var J=$j(),f=document.getElementById("flipbook");
   chunks=[];ci=0;_ttsSkipCt=0;_preHold=false;_preView=null;
   state=ST.PLAY;updateBar();
   pendTurn=true;   /* set BEFORE turn("next"): the turned event can fire synchronously */
-  try{J(f).turn("next")}catch(e){pendTurn=false;stop(false,'cv-ex');return}
+  try{J(f).turn("page",2)}catch(e){pendTurn=false;stop(false,'cv-ex');return}
   clearTimeout(_pendTurnT);
   _pendTurnT=setTimeout(function(){if(pendTurn){pendTurn=false;_pendTurnT=0;stop(false,'cv-tmo')}},3000)
  }
