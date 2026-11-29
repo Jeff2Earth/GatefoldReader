@@ -2,7 +2,7 @@
    Gatefold Reader — Service Worker
    CHANGE THIS NUMBER every time you update index.html:
    ─────────────────────────────────────────────────────────── */
-const VERSION = 'v1231682134567890l96';
+const VERSION = 'v12316821345890l96';
 /* ──────────────────────────────────────────────────────────── */
 
 const CACHE = 'gatefold-' + VERSION;
