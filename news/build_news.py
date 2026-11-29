@@ -100,9 +100,9 @@ def clean_paragraphs(fragment_html):
     return out
 
 
-def page_paragraphs(url):
+def page_paragraphs(url, raw=None):
     """Fetch the article page and pull its text with trafilatura (fallback: the same cleaner)."""
-    raw = http_get(url)
+    raw = raw or http_get(url)
     if not raw:
         return []
     try:
@@ -136,6 +136,93 @@ def trim_lead(paras, title):
 
 def real_paragraphs(paras):
     return sum(1 for k, t in paras if k == "p" and len(t) >= 80)
+
+
+GOV_HOSTS = {"nasa": ("nasa.gov",), "noaa": ("noaa.gov",), "nih": ("nih.gov",), "usgs": ("usgs.gov",)}
+CREDIT_RX = re.compile(r"(?:Image|Photo|Photograph|Illustration)?\s*Credits?\s*:\s*([^\n\r|]{3,140})", re.I)
+CREDIT_OK = re.compile(r"\b(NASA|NOAA|USGS|NIH|NIAID|NCI|NIEHS|NHLBI|NIA|NIMH|NINDS|U\.?S\.? (?:Geological|Navy|Air Force|Army|Coast Guard)|"
+                       r"National (?:Aeronautics|Oceanic|Institutes|Science)|JPL|Goddard|Marshall|Ames|Langley|Johnson Space|Kennedy Space|"
+                       r"Hubble|Webb|Chandra|Spitzer|Landsat|Department of)\b")
+CREDIT_BAD = re.compile(r"(\u00a9|\(c\)|copyright|getty|shutterstock|istock|alamy|reuters|\bAP\b|\bAFP\b|adobe stock|"
+                        r"permission|licensed|used with|\bESA\b|\bCSA\b|\bJAXA\b|SpaceX|Boeing|Blue Origin|Rocket Lab|"
+                        r"university|institute of technology|\bMIT\b|\bUC[A-Z]?\b|foundation|wikimedia|\bCC BY|"
+                        r"courtesy of (?!NASA|NOAA|USGS|NIH))", re.I)
+MAX_IMG_BYTES = 260_000
+
+
+def shrink_image(raw):
+    """Resize to at most 900 px wide and re-save as a small JPEG.  Returns bytes, or None when Pillow is missing or the image is unusable."""
+    try:
+        from PIL import Image
+        import io
+        im = Image.open(io.BytesIO(raw))
+        im.load()
+        if im.width < 300 or im.height < 180:
+            return None
+        if im.mode not in ("RGB", "L"):
+            rgba = im.convert("RGBA")
+            bg = Image.new("RGB", im.size, (255, 255, 255))
+            bg.paste(rgba, mask=rgba.split()[-1])
+            im = bg
+        elif im.mode == "L":
+            im = im.convert("RGB")
+        if im.width > 900:
+            im = im.resize((900, int(im.height * 900 / im.width)))
+        for q in (74, 62, 50):
+            buf = io.BytesIO()
+            im.save(buf, "JPEG", quality=q, optimize=True)
+            if buf.tell() <= MAX_IMG_BYTES:
+                return buf.getvalue()
+        return None
+    except Exception as e:
+        log("  image skipped:", repr(e))
+        return None
+
+
+def find_image(src, page_html, page_url):
+    """One picture for a story, only when it is hosted by the agency and the page credits it to a government source."""
+    from urllib.parse import urljoin, urlparse
+    hosts = GOV_HOSTS.get(src["key"])
+    if not hosts or not page_html:
+        return None
+    try:
+        doc = lh.fromstring(page_html)
+    except Exception:
+        return None
+    cands = list(doc.xpath('//meta[@property="og:image" or @name="twitter:image"]/@content'))
+    cands += list(doc.xpath('//article//img/@src | //main//img/@src'))
+    img_url = None
+    for c in cands:
+        u = urljoin(page_url, c.strip())
+        p = urlparse(u)
+        host = (p.hostname or "").lower()
+        if p.scheme == "https" and any(host == h or host.endswith("." + h) for h in hosts) \
+           and not re.search(r"(logo|icon|sprite|avatar|placeholder|default)", u, re.I):
+            img_url = u
+            break
+    if not img_url:
+        return None
+    text = re.sub(r"[ \t]+", " ", doc.text_content())
+    cred = None
+    for m in CREDIT_RX.finditer(text):
+        c = re.sub(r"\s+", " ", m.group(1)).strip(" .;")
+        if c:
+            cred = c
+            break
+    if not cred or CREDIT_BAD.search(cred) or not CREDIT_OK.search(cred):
+        log(f"  no usable government credit, no picture ({cred!r})")
+        return None
+    raw = http_get(img_url)
+    if not raw or len(raw) > 15_000_000:
+        return None
+    data = shrink_image(raw)
+    if not data:
+        return None
+    alt = ""
+    for m in doc.xpath('//meta[@property="og:image:alt"]/@content'):
+        alt = re.sub(r"\s+", " ", m).strip()
+        break
+    return dict(data=data, credit=cred[:140], alt=alt[:200])
 
 
 def total_chars(paras):
@@ -178,15 +265,22 @@ def feed_items(src, now):
         if not body:
             body = e.get("summary", "") or e.get("description", "")
         paras = clean_paragraphs(body)
+        page_raw = None
         if total_chars(paras) < 500:  # only a teaser: open the article page for the full text
-            full = page_paragraphs(link)
+            page_raw = http_get(link)
+            full = page_paragraphs(link, page_raw)
             if total_chars(full) > total_chars(paras):
                 paras = full
         paras = trim_lead(paras, title)
         if SKIP_TITLE.search(title) or total_chars(paras) < 400 or real_paragraphs(paras) < 2:
             log(f"[{src['name']}] not a real news story, skipped: {title[:60]}")
             continue
-        items.append(dict(title=title, link=link, date=d, paras=paras))
+        img = None
+        try:
+            img = find_image(src, page_raw or http_get(link), link)
+        except Exception as ex:
+            log("  image lookup failed:", repr(ex))
+        items.append(dict(title=title, link=link, date=d, paras=paras, image=img))
         if len(items) >= src["max_items"]:
             break
     log(f"[{src['name']}] {len(items)} items")
@@ -246,6 +340,9 @@ body{font-family:serif;line-height:1.5}
 h1{font-size:1.35em;margin:0 0 .3em}
 h2{font-size:1.1em;margin:1em 0 .3em}
 .meta{font-size:.85em;color:#555;margin:0 0 1em}
+figure{margin:0 0 1em;text-align:center}
+figure img{max-width:100%;height:auto}
+figcaption{font-size:.8em;color:#555}
 .src{font-size:.85em;color:#555;margin-top:1.2em;border-top:1px solid #bbb;padding-top:.6em}
 """
 
@@ -261,6 +358,10 @@ def article_xhtml(src, it):
     parts = [f"<h1>{esc(it['title'])}</h1>"]
     date_txt = it["date"].strftime("%B %-d, %Y") if it["date"] else ""
     parts.append(f"<p class='meta'>{esc(src['name'])}{' · ' + date_txt if date_txt else ''}</p>")
+    if it.get("image_file"):
+        im = it["image"]
+        parts.append(f"<figure><img src='{it['image_file']}' alt='{html.escape(im.get('alt') or it['title'], quote=True)}'/>"
+                     f"<figcaption>Image credit: {esc(im['credit'])}</figcaption></figure>")
     first = True
     for k, t in it["paras"]:
         if first and k == "p" and t.strip().lower() == it["title"].strip().lower():
@@ -290,11 +391,7 @@ def build_epub(issue_date, sections, path):
         return c
 
     count = sum(len(items) for _, items in sections)
-    intro = [f"<h1>Daily News</h1><p class='meta'>{esc(nice)}</p>",
-             f"<p>{count} stories from sources that allow free reuse. Every story gives its source and a link to the original.</p>",
-             "<h2>In this issue</h2>"]
-    for src, items in sections:
-        intro.append(f"<p>{esc(src['name'])}: {len(items)} {'story' if len(items) == 1 else 'stories'}.</p>")
+    intro = [f"<p>{count} stories from sources that allow free reuse.</p>"]
     intro_c = chap("intro.xhtml", "Daily News", "\n".join(intro))
 
     spine = ["nav", intro_c]
@@ -304,13 +401,17 @@ def build_epub(issue_date, sections, path):
         kids = []
         for it in items:
             n += 1
+            if it.get("image"):
+                fn = f"images/a{n:03d}.jpg"
+                book.add_item(epub.EpubItem(uid=f"img{n:03d}", file_name=fn, media_type="image/jpeg", content=it["image"]["data"]))
+                it["image_file"] = fn
             c = chap(f"a{n:03d}.xhtml", it["title"], article_xhtml(src, it))
             kids.append(c)
             spine.append(c)
         toc.append((epub.Section(src["name"]), kids))
 
     lic = ["<h1>Sources and licenses</h1>",
-           "<p>Gatefold Reader compiles these stories automatically. It does not edit them. Please read the original for the full, current version, including any photos and graphics, which are not included here.</p>"]
+           "<p>Gatefold Reader compiles these stories automatically. It does not edit them. Please read the original for the full, current version, including all photos and graphics. A picture appears here only when the agency page credits it to a US government source; the credit is printed under it.</p>"]
     for src, _ in sections:
         lic.append(f"<h2>{esc(src['name'])}</h2><p>{esc(src['credit'])}</p>")
     lic_c = chap("licenses.xhtml", "Sources and licenses", "\n".join(lic))
