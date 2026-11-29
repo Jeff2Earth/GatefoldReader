@@ -116,6 +116,28 @@ def page_paragraphs(url):
     return clean_paragraphs(raw)
 
 
+SKIP_TITLE = re.compile(r"\b(APOD|Astronomy Picture of the Day)\b|\b(Division|Directorate|Program Office|Office of [A-Z]\w+)$", re.I)
+
+
+def trim_lead(paras, title):
+    """Drop leading label lines (section tags, a repeat of the title) that come before the first real paragraph."""
+    i = 0
+    t = re.sub(r"\W+", " ", title).strip().lower()
+    while i < len(paras) - 1:
+        kind, txt = paras[i]
+        short_label = kind == "p" and len(txt) < 60 and not re.search(r"[.!?\"\u201d]$", txt)
+        same_title = re.sub(r"\W+", " ", txt).strip().lower() == t
+        if kind == "h" or short_label or same_title:
+            i += 1
+        else:
+            break
+    return paras[i:]
+
+
+def real_paragraphs(paras):
+    return sum(1 for k, t in paras if k == "p" and len(t) >= 80)
+
+
 def total_chars(paras):
     return sum(len(t) for k, t in paras if k == "p")
 
@@ -160,8 +182,9 @@ def feed_items(src, now):
             full = page_paragraphs(link)
             if total_chars(full) > total_chars(paras):
                 paras = full
-        if total_chars(paras) < 120:
-            log(f"[{src['name']}] too little text, skipped: {title[:60]}")
+        paras = trim_lead(paras, title)
+        if SKIP_TITLE.search(title) or total_chars(paras) < 400 or real_paragraphs(paras) < 2:
+            log(f"[{src['name']}] not a real news story, skipped: {title[:60]}")
             continue
         items.append(dict(title=title, link=link, date=d, paras=paras))
         if len(items) >= src["max_items"]:
