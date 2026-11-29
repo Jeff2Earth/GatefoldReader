@@ -8919,14 +8919,18 @@ function liveDlg(){
  d.remove();return null;
 }
 function open_(a){var now=Date.now();if(now-lastAsk<600)return;lastAsk=now;ask(ext(a));setTimeout(function(){var d=document.getElementById('gf-link-ask');if(d)d.remove()},15000)}
-document.addEventListener('pointerdown',function(e){down=true;sx=e.clientX;sy=e.clientY;st=Date.now()},true);
-document.addEventListener('pointerup',function(e){
- if(!down)return;down=false;
- if(Math.abs(e.clientX-sx)>18||Math.abs(e.clientY-sy)>18||Date.now()-st>500)return;
+function tapAt(x,y){
+ if(Math.abs(x-sx)>18||Math.abs(y-sy)>18||Date.now()-st>500)return;
  if(liveDlg())return;
- var a=linkAt(e.clientX,e.clientY);
+ var a=linkAt(x,y);
  if(a)open_(a);
-},true);
+}
+/* Pointer, touch and cancel events all lead here: the page-turn layer sometimes swallows one of them, so any one that arrives is enough. */
+document.addEventListener('pointerdown',function(e){down=true;sx=e.clientX;sy=e.clientY;st=Date.now()},true);
+document.addEventListener('pointerup',function(e){if(!down)return;down=false;tapAt(e.clientX,e.clientY)},true);
+document.addEventListener('pointercancel',function(e){if(!down)return;down=false;tapAt(e.clientX,e.clientY)},true);
+document.addEventListener('touchstart',function(e){var t=e.touches&&e.touches[0];if(t){down=true;sx=t.clientX;sy=t.clientY;st=Date.now()}},{capture:true,passive:true});
+document.addEventListener('touchend',function(e){var t=e.changedTouches&&e.changedTouches[0];if(!t||!down)return;down=false;tapAt(t.clientX,t.clientY)},{capture:true,passive:true});
 document.addEventListener('click',function(e){
  var a=e.target&&e.target.closest?e.target.closest('a[href]'):null;
  if(a&&inPage(a)&&ext(a)){e.preventDefault();e.stopPropagation();if(!liveDlg())open_(a)}
