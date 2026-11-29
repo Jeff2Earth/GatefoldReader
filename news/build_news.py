@@ -119,6 +119,25 @@ def page_paragraphs(url, raw=None):
 SKIP_TITLE = re.compile(r"\b(APOD|Astronomy Picture of the Day)\b|\b(Division|Directorate|Program Office|Office of [A-Z]\w+)$", re.I)
 
 
+TAIL_HEAD = re.compile(r"^(references?( (&|and) resources)?|resources|related (links|stories|articles|content)|more information|"
+                       r"for more information|media contacts?|downloads?|image credits?|share this( story)?|sources)\s*:?$", re.I)
+FILE_LINE = re.compile(r"^(JPEG|JPG|PNG|TIFF?|GIF|PDF|MP4|MOV|WEBM|KMZ|ZIP)\b.*\(\s*[\d.,]+\s*(KB|MB|GB)\s*\)\s*$", re.I)
+DATE_LINE = re.compile(r"^(January|February|March|April|May|June|July|August|September|October|November|December)\s+\d{1,2},\s+\d{4}$")
+
+
+def tidy(paras):
+    """Remove page furniture: download lines like 'JPEG (4.42 MB)', bare dates, and everything after a References/Resources heading."""
+    out = []
+    for kind, txt in paras:
+        t = txt.strip()
+        if len(t) < 45 and TAIL_HEAD.match(t):
+            break
+        if FILE_LINE.match(t) or (len(t) < 30 and DATE_LINE.match(t)):
+            continue
+        out.append((kind, txt))
+    return out
+
+
 def trim_lead(paras, title):
     """Drop leading label lines (section tags, a repeat of the title) that come before the first real paragraph."""
     i = 0
@@ -183,11 +202,15 @@ def find_image(src, page_html, page_url):
     """One picture for a story, only when it is hosted by the agency and the page credits it to a government source."""
     from urllib.parse import urljoin, urlparse
     hosts = GOV_HOSTS.get(src["key"])
-    if not hosts or not page_html:
+    if not hosts:
+        return None
+    if not page_html:
+        log('  picture: page not loaded')
         return None
     try:
         doc = lh.fromstring(page_html)
     except Exception:
+        log('  picture: page not readable')
         return None
     cands = list(doc.xpath('//meta[@property="og:image" or @name="twitter:image"]/@content'))
     cands += list(doc.xpath('//article//img/@src | //main//img/@src'))
@@ -201,6 +224,7 @@ def find_image(src, page_html, page_url):
             img_url = u
             break
     if not img_url:
+        log(f'  picture: no agency-hosted image found ({len(cands)} candidates, e.g. {cands[:1]})')
         return None
     text = re.sub(r"[ \t]+", " ", doc.text_content())
     cred = None
@@ -214,10 +238,13 @@ def find_image(src, page_html, page_url):
         return None
     raw = http_get(img_url)
     if not raw or len(raw) > 15_000_000:
+        log(f'  picture: download failed or too large ({img_url})')
         return None
     data = shrink_image(raw)
     if not data:
+        log(f'  picture: could not be shrunk ({img_url})')
         return None
+    log(f'  picture OK: {cred[:60]!r}, {len(data)//1024} KB')
     alt = ""
     for m in doc.xpath('//meta[@property="og:image:alt"]/@content'):
         alt = re.sub(r"\s+", " ", m).strip()
@@ -271,7 +298,7 @@ def feed_items(src, now):
             full = page_paragraphs(link, page_raw)
             if total_chars(full) > total_chars(paras):
                 paras = full
-        paras = trim_lead(paras, title)
+        paras = trim_lead(tidy(paras), title)
         if SKIP_TITLE.search(title) or total_chars(paras) < 400 or real_paragraphs(paras) < 2:
             log(f"[{src['name']}] not a real news story, skipped: {title[:60]}")
             continue
@@ -451,7 +478,8 @@ def main():
     olds = sorted(p for p in os.listdir(OUT_DIR) if re.fullmatch(r"news-\d{4}-\d{2}-\d{2}\.epub", p))
     for p in olds[:-KEEP_ISSUES]:
         os.remove(os.path.join(OUT_DIR, p))
-    log(f"Built {fname}: {total} stories")
+    pics = sum(1 for _, its in sections for it in its if it.get('image'))
+    log(f"Built {fname}: {total} stories, {pics} with pictures")
     return 0
 
 
