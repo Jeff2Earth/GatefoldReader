@@ -6395,7 +6395,8 @@ body.gf-tts-on #gfm-back,body.gf-tts-on #gfm-btn{display:none!important;}
  /* A closed book shows only its cover (page 1 alone on the right).  Reading starts by opening the cover; the spread that opens is then read from its left page, like any page turn. */
  function _closedCover(){
   try{var J=$j(),f=document.getElementById("flipbook");if(!J||!f)return false;
-   var t=J(f);if(t.turn("display")!=="double")return false;if(Number(t.turn("page"))===1)return true;var v=t.turn("view")||[];return v.length===2&&v[0]===0&&v[1]===1}catch(e){return false}
+   var t=J(f),pg=Number(t.turn("page"))||0,v=t.turn("view")||[];
+   return pg<=1&&v.length===2}catch(e){return false}
  }
  function _openCoverThenRead(){
   var J=$j(),f=document.getElementById("flipbook");
@@ -6422,6 +6423,7 @@ body.gf-tts-on #gfm-back,body.gf-tts-on #gfm-btn{display:none!important;}
   rate=ttsRateStored();syncRateUI();
   showBar();
   var _bm=ttsBmGet();
+  if(_closedCover()&&(!_bm||_bm.page===_ttsPage())){_openCoverThenRead();return}
   if(_bm&&_bm.a){
    _alignFind(_bm.a,function(ok){
     if(ok){_beginAligned();return}
