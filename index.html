@@ -5490,7 +5490,7 @@ body.gf-hl-on #gf-back-btn,body.gf-hl-on #gfm-back{display:none!important;pointe
   document.body.classList.add("gf-hl-on");back.style.display="block";bar.style.display="flex";bar.style.left="0px";bar.style.top="0px";
   var w=bar.offsetWidth,h=bar.offsetHeight,W=window.innerWidth,H=window.innerHeight;
   var x=Math.max(8,Math.min(W-w-8,(box.l+box.r)/2-w/2)),y=box.t-h-12;
-  if(y<8)y=box.b+12;if(y+h>H-8)y=Math.max(8,H-h-8);
+  if(y<80)y=box.b+12;if(y+h>H-110)y=Math.max(80,H-h-110);if(y<80)y=80;
   bar.style.left=Math.round(x)+"px";bar.style.top=Math.round(y)+"px"
  }
  var backUp=false,backT=0;
