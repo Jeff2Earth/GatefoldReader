@@ -41,6 +41,12 @@ SOURCES = [
          max_items=3, max_age_days=21,
          credit="USGS news releases. Text by the US Geological Survey, a US government agency. "
                 "USGS does not endorse Gatefold Reader."),
+    dict(key="voa", name="Voice of America", kind="feed", no_wire=True,
+         urls=["https://www.voanews.com/api/ztbopl-vomx-tpekvmm", "https://www.voanews.com/api/zqboml-vomx-tpeivmy",
+               "https://www.voanews.com/api/zyritl-vomx-tpettmq"],
+         max_items=6, max_age_days=3,
+         credit="Voice of America (VOA) news. Text produced exclusively by VOA, a US government agency, which states it is in the public domain. "
+                "Stories that include material from AP, Reuters, AFP or other outside sources are left out. VOA does not endorse Gatefold Reader."),
     dict(key="wikinews", name="Wikinews", kind="wikinews", url="https://en.wikinews.org/w/api.php",
          max_items=6, max_age_days=10,
          credit="Wikinews, the free news source. Text by Wikinews contributors, licensed CC BY 2.5 "
@@ -115,6 +121,8 @@ def page_paragraphs(url, raw=None):
         log("  trafilatura failed:", repr(e))
     return clean_paragraphs(raw)
 
+
+WIRE_RX = re.compile(r"\b(Associated Press|Reuters|AFP|Agence France|Bloomberg|Getty Images|contributed to this report|wire services?)\b|\(AP\)|\bAP\b", re.I)
 
 SKIP_TITLE = re.compile(r"\b(APOD|Astronomy Picture of the Day)\b|\b(Division|Directorate|Program Office|Office of [A-Z]\w+)$", re.I)
 
@@ -277,21 +285,27 @@ def parse_date(entry):
 
 
 def feed_items(src, now):
-    raw = http_get(src["url"])
-    if not raw:
-        log(f"[{src['name']}] feed unavailable, skipped")
+    entries = []
+    for u in (src.get("urls") or [src["url"]]):
+        raw = http_get(u)
+        if not raw:
+            log(f"[{src['name']}] feed unavailable, skipped: {u}")
+            continue
+        entries.extend(feedparser.parse(raw).entries)
+    if not entries:
         return []
-    fp = feedparser.parse(raw)
+    seen_links = set()
     items = []
-    for e in fp.entries:
+    for e in entries:
         d = parse_date(e)
         if d and (now - d).days > src["max_age_days"]:
             continue
         title = re.sub(r"\s+", " ", html.unescape(e.get("title", ""))).strip()
         link = (e.get("link") or "").strip()
         link = re.sub(r"[?&]utm_[^&]+", "", link).rstrip("?&")
-        if not title or not link:
+        if not title or not link or link in seen_links:
             continue
+        seen_links.add(link)
         body = ""
         if e.get("content"):
             body = e["content"][0].get("value", "")
@@ -299,11 +313,14 @@ def feed_items(src, now):
             body = e.get("summary", "") or e.get("description", "")
         paras = clean_paragraphs(body)
         page_raw = None
-        if total_chars(paras) < 500:  # only a teaser: open the article page for the full text
+        if src.get("no_wire") or total_chars(paras) < 500:  # only a teaser (or a source that needs a full wire-credit check): open the article page for the full text
             page_raw = http_get(link)
             full = page_paragraphs(link, page_raw)
             if total_chars(full) > total_chars(paras):
                 paras = full
+        if src.get("no_wire") and WIRE_RX.search(" ".join(t for _, t in paras)):
+            log(f"[{src['name']}] contains outside wire material, skipped: {title[:60]}")
+            continue
         paras = trim_lead(tidy(paras), title)
         if SKIP_TITLE.search(title) or total_chars(paras) < 400 or real_paragraphs(paras) < 2:
             log(f"[{src['name']}] not a real news story, skipped: {title[:60]}")
