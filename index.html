@@ -3290,10 +3290,10 @@ body.gf-night    #flipbook .sheet--back-cover {
   var cs=document.createElement("div");cs.className="gf-case"+(state.editing?" gf-shelf-editing":"");cs.appendChild(back);
   var top=list.scrollTop;list.innerHTML="";list.appendChild(cs);list.scrollTop=top;state.caseEl=cs}
 
- /* ---- shelf arrangement: A-Z (default), recently read, recently added, largest, smallest ---- */
+ /* ---- shelf arrangement: recently read (default), A-Z, recently added, largest, smallest ---- */
  var SORTS=[["az","A\u2013Z"],["read","Last read"],["added","Newest"],["author","Author"],["large","Largest"],["small","Smallest"]];
- function sortMode(){try{var m=localStorage.getItem("gatefold.shelfSort.v1");for(var i=0;i<SORTS.length;i++)if(SORTS[i][0]===m)return m}catch(e){}return "az"}
- function sortLabel(){var m=sortMode();for(var i=0;i<SORTS.length;i++)if(SORTS[i][0]===m)return SORTS[i][1];return SORTS[0][1]}
+ function sortMode(){try{var m=localStorage.getItem("gatefold.shelfSort.v1");for(var i=0;i<SORTS.length;i++)if(SORTS[i][0]===m)return m}catch(e){}return "read"}
+ function sortLabel(){var m=sortMode();for(var i=0;i<SORTS.length;i++)if(SORTS[i][0]===m)return SORTS[i][1];return SORTS[1][1]}
  function sortMeta(el,r){
   el.dataset.size=String(Number(r&&r.size)||0);el.dataset.author="";
   var rd=0;try{var pr=JSON.parse(localStorage.getItem("gatefold.progress.v3."+(r&&r.id))||"null");rd=Number(pr&&pr.savedAt)||0}catch(e){}
