@@ -8972,3 +8972,51 @@ document.addEventListener('click',function(e){
   rm.forEach(function(k){localStorage.removeItem(k)})}catch(e){}
  try{if(window.caches){caches.delete('gf-fast');caches.delete('transformers-cache')}}catch(e){}
 })();</script>
+<script id="gf-rate-js">(function(){
+ /* One-time, polite "Rate Gatefold Reader" prompt (Android app only).
+    Shown after the reader has really used the app: 4+ launches and 15+ minutes of reading,
+    only while reading with nothing else open. "Maybe later" asks again after 10 days (at most 2 asks). "No thanks" never again. */
+ var K="gf-rate-v1",URL_="https://play.google.com/store/apps/details?id=com.jeff2earth.gatefoldreader";
+ function load(){try{return JSON.parse(localStorage.getItem(K)||"{}")||{}}catch(e){return {}}}
+ function save(o){try{localStorage.setItem(K,JSON.stringify(o))}catch(e){}}
+ var isApp=false;try{isApp=!!window.NativeBridge||/Android/i.test(navigator.userAgent)&&/; wv\)/.test(navigator.userAgent)}catch(e){}
+ if(!isApp)return;
+ var st=load();
+ try{if(!sessionStorage.getItem(K)){sessionStorage.setItem(K,"1");st.launches=(st.launches||0)+1;save(st)}}catch(e){}
+ function B(){return document.body&&document.body.classList}
+ function calm(){
+  var c=B();if(!c||!c.contains("gf-reading-full"))return false;
+  var bad=["gf-home-on","gf-settings-on","gf-menu-on","gf-hbd","gf-hold","gf-bookfade","gf-nobook","gf-hl-on"];
+  for(var i=0;i<bad.length;i++)if(c.contains(bad[i]))return false;
+  if(document.hidden||document.getElementById("gf-intro")||document.getElementById("gf-link-ask")||document.getElementById("gf-rate-ask"))return false;
+  if(document.querySelector(".gf-welcome"))return false;
+  return true;
+ }
+ function due(){
+  st=load();
+  if(st.done||st.never)return false;
+  if((st.launches||0)<4||(st.secs||0)<900)return false;
+  if((st.asks||0)>=2)return false;
+  if(st.last&&Date.now()-st.last<10*86400000)return false;
+  return true;
+ }
+ function close(){var d=document.getElementById("gf-rate-ask");if(d)d.remove()}
+ function ask(){
+  var d=document.createElement("div");d.id="gf-rate-ask";
+  d.style.cssText="position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.55);font-family:system-ui,sans-serif";
+  var b=document.createElement("div");
+  b.style.cssText="background:#151826;color:#eee7d5;border:1.5px solid #c6a15b;border-radius:16px;padding:20px 20px 16px;max-width:340px;width:88%;text-align:center;box-shadow:0 10px 34px rgba(0,0,0,.55)";
+  b.innerHTML='<div style="font-size:18px;font-weight:600;color:#e8c987;margin-bottom:8px">Enjoying Gatefold Reader?</div><div style="font-size:14px;line-height:1.45;margin-bottom:16px;color:#d9d2bd">A quick rating on Google Play helps other readers find it. It only takes a moment.</div>';
+  var r=document.createElement("div");r.style.cssText="display:flex;flex-direction:column;gap:8px";
+  function btn(t,pri,fn){var x=document.createElement("button");x.type="button";x.textContent=t;x.style.cssText="padding:12px;font-size:15px;border-radius:10px;border:1px solid "+(pri?"#e8c987":"rgba(198,161,91,.4)")+";background:"+(pri?"#c6a15b":"transparent")+";color:"+(pri?"#1a1405":"#e8c987")+";font-weight:"+(pri?"700":"500");var t0=Date.now();x.addEventListener("click",function(e){e.stopPropagation();if(Date.now()-t0<500)return;fn()});return x}
+  var s=load();s.asks=(s.asks||0)+1;s.last=Date.now();save(s);
+  r.appendChild(btn("Rate it",1,function(){var o=load();o.done=1;save(o);close();try{window.open(URL_,"_blank")}catch(e){location.href=URL_}}));
+  r.appendChild(btn("Maybe later",0,close));
+  r.appendChild(btn("No thanks",0,function(){var o=load();o.never=1;save(o);close()}));
+  b.appendChild(r);d.appendChild(b);document.body.appendChild(d);
+ }
+ setInterval(function(){
+  if(calm()){var s=load();s.secs=(s.secs||0)+10;save(s);if(due()&&(s.secs%30===0||s.secs>=900))setTimeout(function(){if(calm()&&due())ask()},4000)}
+ },10000);
+ window.gfRateAsk=function(){ask()}; /* manual test: gfRateAsk() */
+})();</script>
