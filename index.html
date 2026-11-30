@@ -9020,3 +9020,19 @@ document.addEventListener('click',function(e){
  },10000);
  window.gfRateAsk=function(){ask()}; /* manual test: gfRateAsk() */
 })();</script>
+<script id="gf-idx-startup-guard">(function(){
+ /* After the app is opened, the chapter bar (Genesis / Chapter / Verse / Go) must not appear by itself.
+    For the first 25 s, if it opens without the reader tapping Index, close it. */
+ var t0=Date.now(),lastTap=0;
+ document.addEventListener("pointerdown",function(e){
+  try{if(e.isTrusted&&e.target&&e.target.closest&&e.target.closest("#gf-toolbar-index,#gfm-clab-tl,#gf-bible-index-panel,#gf-toolbar"))lastTap=Date.now()}catch(_){}
+ },true);
+ var iv=setInterval(function(){
+  if(Date.now()-t0>25000){clearInterval(iv);return}
+  var p=document.getElementById("gf-bible-index-panel");
+  if(!p||p.style.display==="none"||getComputedStyle(p).display==="none")return;
+  if(Date.now()-lastTap<4000)return;
+  try{window.gfCloseAllMenus&&window.gfCloseAllMenus()}catch(_){}
+  try{p.style.display="none";p.setAttribute("aria-hidden","true")}catch(_){}
+ },250);
+})();</script>
