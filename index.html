@@ -1497,7 +1497,7 @@ Third-party libraries remain subject to their own licenses.
     position:fixed;
     bottom:max(0px,env(safe-area-inset-bottom));
     left:50%;transform:translateX(-50%);
-    width:170px;height:64px;
+    width:112px;height:100px;
     background:transparent;border:none;
     z-index:9996;cursor:pointer;display:none;
     pointer-events:auto;
@@ -4325,7 +4325,7 @@ body.gf-touring #gf-home .hs:not(.gear),body.gf-touring #gf-home .hs-lab{opacity
   {home:false,g:"r",t:"Turn the pages",d:"Swipe across the page to turn it: drag right to left to go forward, left to right to go back.",rects:bookHalves},
   {home:false,g:"r",t:"Open the Home menu",d:"Tap once in the top center of the page, or double-tap the middle. Either opens Home, even when the book is closed.",rects:function(){var W=innerWidth,H=innerHeight,f=document.getElementById("flipbook"),r=f&&f.getBoundingClientRect(),out=[{x:W*.25,y:130,w:W*.5,h:H-130-90}];if(r&&r.width>50){var q=r.width*.25,c=r.left+r.width/2;out.push({x:c-q,y:r.top,w:q*2,h:Math.min(52,r.height*.06)})}return out}},
   {home:false,g:"r",t:"Bookmarks",d:"Double-tap the top-right corner to add or remove a bookmark (up to 4). Tap a colored tab to jump to it. Press and hold a tab to remove a specific one.",rects:function(){return fallback($("gf-bookmark-rail"),175,70,"r")}},
-  {home:false,g:"r",t:"Go back to where you were",d:"Jumped somewhere with the Index, Search, a bookmark or the Pages bar? Tap the bottom center to return to your previous spot.",rects:function(){return fallback($("gf-back-btn"),170,64,"c")}},
+  {home:false,g:"r",t:"Go back to where you were",d:"Jumped somewhere with the Index, Search, a bookmark or the Pages bar? Tap the bottom center to return to your previous spot.",rects:function(){return fallback($("gf-back-btn"),112,100,"c")}},
   {home:false,g:"r",t:"Tap any word to look it up",d:"While reading, tap any word to open the dictionary — pronunciation (with audio), definition, word origin and example sentences. Words you've looked up before work offline too.",rects:bookHalves},
   {home:false,g:"r",t:"Corner shortcuts",d:"Double-tap the top-left corner to jump to the chapter Index. Double-tap the top-right corner to open Search. Double-tap the bottom-left corner to open the Pages bar. Double-tap the bottom-right corner to add or remove a bookmark.",rects:function(){var W=innerWidth,H=innerHeight;return [{x:0,y:0,w:100,h:100},{x:W-100,y:0,w:100,h:100},{x:0,y:H-100,w:100,h:100},{x:W-100,y:H-100,w:100,h:100}]}},
   {home:true,g:"h",t:"Index",d:"Chapters and sections of your book. For a Bible, the list of books and chapters.",rects:homeHS("index")},
