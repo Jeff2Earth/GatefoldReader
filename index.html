@@ -6494,7 +6494,10 @@ body.gf-tts-on #gfm-back,body.gf-tts-on #gfm-btn{display:none!important;}
   function onTap(e){e.stopPropagation();window.gfTtsToggle&&window.gfTtsToggle();}
   t.addEventListener('pointerup',onTap,{passive:false});t.addEventListener('click',onTap);
  },150);})();
- (function(){function sync(){var b=document.getElementById('gfm-clab-bl'),t=document.getElementById('gfm-clab-set');if(!b||!t)return;var w=b.offsetWidth;if(w>20)t.style.left=(w-1)+'px'}
+ (function(){function sync(){var b=document.getElementById('gfm-clab-bl'),t=document.getElementById('gfm-clab-set');if(!b||!t)return;var w=b.offsetWidth;if(w>20)t.style.left=(w-1)+'px';
+   /* mirror the READ tab: same overall width, so the two lower corners look symmetrical */
+   var r=document.getElementById('gfm-clab-tts'),sp=t.querySelector('span');
+   if(r&&sp&&r.offsetWidth>20&&sp.offsetWidth>0){var pad=Math.max(5,Math.round((r.offsetWidth-sp.offsetWidth-1)/2));t.style.paddingLeft=pad+'px';t.style.paddingRight=pad+'px'}}
   setInterval(sync,1500);window.addEventListener('resize',sync);setTimeout(sync,600)})();
 
  var $j=function(){return window.jQuery};
@@ -7954,7 +7957,7 @@ body.gf-tts-on #gfm-back,body.gf-tts-on #gfm-btn{display:none!important;}
    {id:'gfm-clab-bl',t:'Search',fn:function(){try{window.gfToolbarNeedsFreshTouch=false;window._gfMenusJustClosed=0}catch(x){}var b=document.getElementById('gf-toolbar-search');if(b)b.click();}},
    {id:'gfm-clab-br',t:'Pages',fn:function(){try{window.gfPagesBarShow&&window.gfPagesBarShow();}catch(x){}}},
    {id:'gfm-clab-tts',t:'Read',fn:function(){try{window.gfTtsToggle&&window.gfTtsToggle();}catch(x){}}},
-   {id:'gfm-clab-set',t:'Settings',fn:function(){try{window.gfToolbarNeedsFreshTouch=false;window._gfMenusJustClosed=0}catch(x){}var b=document.getElementById('gf-toolbar-settings');var B=document.body.classList;B.add('gf-nohbd');try{window.gfSetHomeBase&&window.gfSetHomeBase(false)}catch(x){}if(b)b.click();[60,130,250,450,800].forEach(function(ms){setTimeout(function(){B.remove('gf-hbd');try{window.gfHbdPending=0;window.gfSetHomeBase&&window.gfSetHomeBase(false)}catch(x){}},ms)});setTimeout(function(){B.remove('gf-nohbd')},3000);}}
+   {id:'gfm-clab-set',t:'Setup',fn:function(){try{window.gfToolbarNeedsFreshTouch=false;window._gfMenusJustClosed=0}catch(x){}var b=document.getElementById('gf-toolbar-settings');var B=document.body.classList;B.add('gf-nohbd');try{window.gfSetHomeBase&&window.gfSetHomeBase(false)}catch(x){}if(b)b.click();[60,130,250,450,800].forEach(function(ms){setTimeout(function(){B.remove('gf-hbd');try{window.gfHbdPending=0;window.gfSetHomeBase&&window.gfSetHomeBase(false)}catch(x){}},ms)});setTimeout(function(){B.remove('gf-nohbd')},3000);}}
   ].forEach(function(c){
    var el=document.createElement('div');
    el.id=c.id;
