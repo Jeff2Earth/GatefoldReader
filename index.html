@@ -1,7 +1,7 @@
 <style id="gf-nowelcome-css">.gf-welcome,.gf-welcome *{background:transparent!important}.gf-welcome-art,.gf-welcome img{display:none!important}.gf-welcome{visibility:hidden!important}</style>
 <style id="gf-early-css">#gf-intro{position:fixed;inset:0;z-index:999999;background:#000;display:flex;align-items:center;justify-content:center;overflow:hidden}#gf-intro img{--r:1.4898;position:absolute;width:min(100vw,calc(100vh * var(--r)));aspect-ratio:var(--r);object-fit:cover;opacity:0}#gf-intro img:nth-child(2){--r:1.3339}html:not(.gf-quick-resume):not(.gf-intro-done),html:not(.gf-quick-resume):not(.gf-intro-done) body{background:#000!important}</style>
 <style id="gf-boot-css">html.gf-boot #flipbook{opacity:0!important;visibility:hidden!important}html.gf-boot-fade #flipbook{transition:opacity .22s ease}</style>
-<script id="gf-hl-early">(function(){function f(e){try{if(window.gfHlEarly)window.gfHlEarly(e)}catch(_){}}["pointermove","pointerup","pointercancel","click"].forEach(function(t){window.addEventListener(t,f,{capture:true,passive:false})})})();</script>
+<script id="gf-hl-early">(function(){function f(e){try{if(window.gfHlEarly)window.gfHlEarly(e)}catch(_){}}["pointerdown","pointermove","pointerup","pointercancel","click"].forEach(function(t){window.addEventListener(t,f,{capture:true,passive:false})})})();</script>
 <script id="gf-boot-js">(function(){var h=document.documentElement,done=false;h.classList.add("gf-boot");
 function end(){if(done)return;done=true;try{mo.disconnect()}catch(e){}h.classList.add("gf-boot-fade");requestAnimationFrame(function(){requestAnimationFrame(function(){h.classList.remove("gf-boot");setTimeout(function(){h.classList.remove("gf-boot-fade")},400)})})}
 var mo=new MutationObserver(function(){if(document.body&&document.body.classList.contains("gf-reading-full"))setTimeout(end,120)});
@@ -5438,6 +5438,7 @@ body.gf-hl-on #gf-back-btn,body.gf-hl-on #gfm-back{display:none!important;pointe
  function blockEv(e){if(sel&&sel.active){e.stopPropagation();if(e.cancelable)e.preventDefault();return true}return false}
  /* pointer move / lift / cancel arrive through #gf-hl-early, which runs before every other handler in the app */
  window.gfHlEarly=function(e){
+  if(ext){if(e.type==="pointerdown"){extDown(e);return}if(e.type==="pointerup"){var xh=false;try{xh=extUp(e)}catch(_x){}if(xh){e.stopImmediatePropagation();if(e.cancelable)e.preventDefault();return}}}
   if(e.type==="pointermove"){
    if(sel&&sel.active){if(e.pointerId===sel.id){sel.seen=Date.now();update(e.clientX,e.clientY)}e.stopImmediatePropagation();if(e.cancelable)e.preventDefault();return}
    if(g&&g.id===e.pointerId&&Math.hypot(e.clientX-g.x,e.clientY-g.y)>MOVE){g.moved=true;clearTimeout(g.t)}
@@ -5497,20 +5498,21 @@ body.gf-hl-on #gf-back-btn,body.gf-hl-on #gfm-back{display:none!important;pointe
   closeBar();ext={start:st,key:k};
   showBanner("Flip to where it should end, then tap the last word.")
  }
- window.addEventListener("pointerdown",function(e){if(!ext)return;var t=e.target;if(t&&t.closest&&t.closest("#gf-ext-banner,#gf-hl-bar"))return;extTap={x:e.clientX,y:e.clientY,t:Date.now(),id:e.pointerId}},true);
- window.addEventListener("pointerup",function(e){
-  if(!ext||!extTap||e.pointerId!==extTap.id)return;var T0=extTap;extTap=null;
-  if(Math.hypot(e.clientX-T0.x,e.clientY-T0.y)>10||Date.now()-T0.t>600||barOpen())return;
-  var t=e.target;if(!t||!t.closest||!t.closest(".tpage .para")||t.closest("a[href],button,#gf-toolbar,#gf-home"))return;
-  if(bookKey()!==ext.key){endExt();return}
-  if(!stateRead())return;
-  var sp=spread();if(!sp.parts.length)return;var p=posAt(sp,e.clientX,e.clientY);if(!p)return;var tk=tokenS(sp,p.i);if(!tk)return;
+ function extDown(e){var t=e.target;if(t&&t.closest&&t.closest("#gf-ext-banner,#gf-hl-bar"))return;extTap={x:e.clientX,y:e.clientY,t:Date.now(),id:e.pointerId}}
+ function extUp(e){
+  if(!ext||!extTap||e.pointerId!==extTap.id)return false;var T0=extTap;extTap=null;
+  if(Math.hypot(e.clientX-T0.x,e.clientY-T0.y)>10||Date.now()-T0.t>800||barOpen())return false;
+  var t=e.target;if(!t||!t.closest||!t.closest(".tpage .para")||t.closest("button,#gf-toolbar,#gf-home"))return false;
+  if(bookKey()!==ext.key){endExt();return false}
+  
+  var sp=spread();if(!sp.parts.length)return false;var p=posAt(sp,e.clientX,e.clientY);if(!p)return false;var tk=tokenS(sp,p.i);if(!tk)return false;
   e.stopImmediatePropagation();e.preventDefault();lastEnd=Date.now();
   var P=p.P,le=tk[1]-P.off;ext.end=mark(P,le,false);
-  var box=drawSel(sp,tk[0],tk[1]);if(!box)return;
+  var box=drawSel(sp,tk[0],tk[1]);if(!box)return true;
   sel={active:false,sp:sp,anc:tk,a:tk[0],b:tk[1],moved:false,extEnd:true,seen:Date.now()};
   extMode=true;try{openBar(box,lastColor(),false,false)}finally{extMode=false}
- },true);
+ return true
+ }
  function commitExt(c){
   var e0=ext;if(!e0||!e0.end){return}
   var T=bookText();if(!T){flash("Not ready yet, try again");return}
