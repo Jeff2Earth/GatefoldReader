@@ -5438,6 +5438,7 @@ body.gf-hl-on #gf-back-btn,body.gf-hl-on #gfm-back{display:none!important;pointe
  function blockEv(e){if(sel&&sel.active){e.stopPropagation();if(e.cancelable)e.preventDefault();return true}return false}
  /* pointer move / lift / cancel arrive through #gf-hl-early, which runs before every other handler in the app */
  window.gfHlEarly=function(e){
+  if(ext&&e.type==="click"){var xc=false;try{xc=extClick(e)}catch(_c){}if(xc)return}
   if(ext){if(e.type==="pointerdown"){extDown(e);return}if(e.type==="pointerup"){var xh=false;try{xh=extUp(e)}catch(_x){}if(xh){e.stopImmediatePropagation();if(e.cancelable)e.preventDefault();return}}}
   if(e.type==="pointermove"){
    if(sel&&sel.active){if(e.pointerId===sel.id){sel.seen=Date.now();update(e.clientX,e.clientY)}e.stopImmediatePropagation();if(e.cancelable)e.preventDefault();return}
@@ -5499,19 +5500,33 @@ body.gf-hl-on #gf-back-btn,body.gf-hl-on #gfm-back{display:none!important;pointe
   showBanner("Flip to where it should end, then tap the last word.")
  }
  function extDown(e){var t=e.target;if(t&&t.closest&&t.closest("#gf-ext-banner,#gf-hl-bar"))return;extTap={x:e.clientX,y:e.clientY,t:Date.now(),id:e.pointerId}}
- function extUp(e){
-  if(!ext||!extTap||e.pointerId!==extTap.id)return false;var T0=extTap;extTap=null;
-  if(Math.hypot(e.clientX-T0.x,e.clientY-T0.y)>10||Date.now()-T0.t>800||barOpen())return false;
-  var t=e.target;if(!t||!t.closest||!t.closest(".tpage .para")||t.closest("button,#gf-toolbar,#gf-home"))return false;
+ var extDone=0;
+ function extPick(e,why){
+  var t=e.target;
+  if(!t||!t.closest||!t.closest(".tpage .para")){flash("Tap: not on page text ("+why+")");return false}
+  if(t.closest("button,#gf-toolbar,#gf-home"))return false;
   if(bookKey()!==ext.key){endExt();return false}
-  
-  var sp=spread();if(!sp.parts.length)return false;var p=posAt(sp,e.clientX,e.clientY);if(!p)return false;var tk=tokenS(sp,p.i);if(!tk)return false;
-  e.stopImmediatePropagation();e.preventDefault();lastEnd=Date.now();
+  var sp=spread();if(!sp.parts.length){flash("Tap: no page text");return false}
+  var p=posAt(sp,e.clientX,e.clientY);if(!p){flash("Tap: no word under finger");return false}
+  var tk=tokenS(sp,p.i);if(!tk){flash("Tap: no word found");return false}
+  e.stopImmediatePropagation();e.preventDefault();lastEnd=Date.now();extDone=Date.now();
   var P=p.P,le=tk[1]-P.off;ext.end=mark(P,le,false);
   var box=drawSel(sp,tk[0],tk[1]);if(!box)return true;
   sel={active:false,sp:sp,anc:tk,a:tk[0],b:tk[1],moved:false,extEnd:true,seen:Date.now()};
   extMode=true;try{openBar(box,lastColor(),false,false)}finally{extMode=false}
- return true
+  return true
+ }
+ function extUp(e){
+  if(!ext)return false;
+  if(!extTap||e.pointerId!==extTap.id){return false}
+  var T0=extTap;extTap=null;
+  if(Math.hypot(e.clientX-T0.x,e.clientY-T0.y)>10||Date.now()-T0.t>800||barOpen())return false;
+  return extPick(e,"up")
+ }
+ function extClick(e){
+  if(!ext||barOpen()||Date.now()-extDone<1200)return false;
+  var t=e.target;if(t&&t.closest&&t.closest("#gf-ext-banner,#gf-hl-bar"))return false;
+  return extPick(e,"click")
  }
  function commitExt(c){
   var e0=ext;if(!e0||!e0.end){return}
