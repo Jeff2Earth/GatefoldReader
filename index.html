@@ -393,7 +393,7 @@ Third-party libraries remain subject to their own licenses.
     <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
       <div style="min-width:0;padding-right:10px;">
         <strong style="display:block;color:var(--gilt);font-size:16px;letter-spacing:.03em;">Gatefold Reader</strong>
-        <span style="display:block;margin-top:4px;font-size:12px;color:#eee7d5;">Version 1.5.1 · The Classic Edition · web 12/08-n</span>
+        <span style="display:block;margin-top:4px;font-size:12px;color:#eee7d5;">Version 1.5.1 · The Classic Edition · web 12/08-o</span>
       </div>
       <button id="gf-settings-close" type="button" aria-label="Close settings" style="width:36px;height:36px;border-radius:12px;border:1px solid rgba(198,161,91,.3);background:rgba(255,255,255,.05);color:#eee7d5;font-size:18px;">×</button>
     </div>
@@ -9203,11 +9203,11 @@ document.addEventListener('click',function(e){
 #gf-audio-card .pick{width:100%;margin-bottom:10px;background:rgba(198,161,91,.14)}
 #gf-audio-card .note{font-size:12px;color:#8f887a;text-align:center;margin-top:8px}
 </style>
-<input type="file" id="gf-audio-input" accept="audio/*,.m4b,.m4a,.mp3,.aac,.ogg,.opus,.flac,.wav" multiple style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);">
+<input type="file" id="gf-audio-input" accept="audio/*,.m4b,.m4a,.mp3,.aac,.ogg,.opus,.flac,.wav" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);">
 <div id="gf-audio-panel" aria-hidden="true">
  <div id="gf-audio-card" role="dialog" aria-modal="true" aria-labelledby="gf-audio-title">
   <div class="ah"><strong id="gf-audio-title">Audiobook</strong><button class="ax" id="gf-audio-close" type="button" aria-label="Close audiobook player">×</button></div>
-  <button class="pick" id="gf-audio-pick" type="button">Choose audiobook file(s)</button>
+  <button class="pick" id="gf-audio-pick" type="button">Choose audiobook file</button><button class="pick" id="gf-audio-add" type="button" style="display:none">Add another file (next part)</button>
   <div class="at" id="gf-audio-name">No audiobook loaded</div>
   <div class="as" id="gf-audio-sub"></div>
   <input type="range" id="gf-audio-seek" min="0" max="1000" value="0" aria-label="Position">
@@ -9224,7 +9224,7 @@ document.addEventListener('click',function(e){
    <select id="gf-audio-sleep" aria-label="Sleep timer"><option value="0">Sleep: off</option><option value="10">10 min</option><option value="20">20 min</option><option value="30">30 min</option><option value="45">45 min</option><option value="60">60 min</option></select>
   </div>
   <div class="al" id="gf-audio-list"></div>
-  <div class="note">Plays MP3, M4B, M4A, AAC, OGG, FLAC and WAV. Protected Audible files can’t be played. Pick the same file(s) again later and it resumes where you stopped.</div>
+  <div class="note">Plays MP3, M4B, M4A, AAC, OGG, FLAC and WAV. Protected Audible files can’t be played. Pick the same file(s) again later and it resumes where you stopped. For books split into several MP3s, choose the first file, then use “Add another file” for each part.</div>
  </div>
 </div>
 <script id="gf-audio-js">
@@ -9309,17 +9309,18 @@ document.addEventListener('click',function(e){
  $("gf-audio-sleep").onchange=function(){clearTimeout(sleepT);var m=parseInt(this.value,10);if(m>0)sleepT=setTimeout(function(){au.pause();$("gf-audio-sleep").value="0"},m*60000)};
  $("gf-audio-close").onclick=close;
  panel.addEventListener("click",function(e){if(e.target===panel)close()});
- $("gf-audio-pick").onclick=function(){inp.click()};
+ var addMode=false;$("gf-audio-pick").onclick=function(){addMode=false;inp.click()};$("gf-audio-add").onclick=function(){addMode=true;inp.click()};
  inp.addEventListener("change",async function(){
   var fs=Array.prototype.slice.call(inp.files||[]).filter(function(f){return/^audio\//.test(f.type)||/\.(m4b|m4a|mp3|aac|ogg|opus|flac|wav)$/i.test(f.name)});
   inp.value="";if(!fs.length)return;
+  if(addMode&&tracks.length){addMode=false;var curName=tracks[cur].name,pl=!au.paused,cp=au.currentTime;fs.forEach(function(f){if(!tracks.some(function(t){return t.name===f.name&&t.size===f.size}))tracks.push(f)});tracks.sort(natural);chapters=[];cur=tracks.findIndex(function(t){return t.name===curName});key=tracks.map(function(f){return f.name+":"+f.size}).join("|");if(key.length>200){var h2=0;for(var j=0;j<key.length;j++)h2=(h2*31+key.charCodeAt(j))|0;key=tracks.length+"|"+tracks[0].name+"|"+h2}render();$("gf-audio-add").style.display="";return}
   fs.sort(natural);tracks=fs;chapters=[];
   key=fs.map(function(f){return f.name+":"+f.size}).join("|");if(key.length>200){var h=0;for(var i=0;i<key.length;i++)h=(h*31+key.charCodeAt(i))|0;key=fs.length+"|"+fs[0].name+"|"+h}
   var saved=null;try{saved=JSON.parse(localStorage.getItem("gf.audio."+key)||"null")}catch(e){}
   if(fs.length===1&&/\.(m4b|m4a|mp4)$/i.test(fs[0].name))chapters=await readChapters(fs[0]);
   var rate=saved&&saved.r?saved.r:1;au.playbackRate=rate;$("gf-audio-rate").value=String(rate);
   if(!$("gf-audio-rate").value)$("gf-audio-rate").value="1";
-  setSrc(saved?Math.min(saved.t||0,fs.length-1):0,saved?saved.p:0);tick.ci=-2;
+  setSrc(saved?Math.min(saved.t||0,fs.length-1):0,saved?saved.p:0);tick.ci=-2;$("gf-audio-add").style.display=chapters.length?"none":"";
   open()
  });
  var btn=$("gf-load-audio");
