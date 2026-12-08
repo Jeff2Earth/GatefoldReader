@@ -393,7 +393,7 @@ Third-party libraries remain subject to their own licenses.
     <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
       <div style="min-width:0;padding-right:10px;">
         <strong style="display:block;color:var(--gilt);font-size:16px;letter-spacing:.03em;">Gatefold Reader</strong>
-        <span style="display:block;margin-top:4px;font-size:12px;color:#eee7d5;">Version 1.5.1 · The Classic Edition · web 12/08-k</span>
+        <span style="display:block;margin-top:4px;font-size:12px;color:#eee7d5;">Version 1.5.1 · The Classic Edition · web 12/08-l</span>
       </div>
       <button id="gf-settings-close" type="button" aria-label="Close settings" style="width:36px;height:36px;border-radius:12px;border:1px solid rgba(198,161,91,.3);background:rgba(255,255,255,.05);color:#eee7d5;font-size:18px;">×</button>
     </div>
@@ -5210,7 +5210,7 @@ body.gf-hl-on #gf-back-btn,body.gf-hl-on #gfm-back{display:none!important;pointe
  /* ---------- storage ---------- */
  var mem={k:null,list:[],ver:1};
  function list(){var k=bookKey();if(!k)return[];if(mem.k!==k){mem.k=k;try{var v=JSON.parse(localStorage.getItem(KEYP+k)||"[]");mem.list=Array.isArray(v)?v.filter(function(h){return h&&h.q}):[]}catch(e){mem.list=[]}mem.ver++;syncSettings()}return mem.list}
- function save(){try{if(mem.k){if(mem.list.length)localStorage.setItem(KEYP+mem.k,JSON.stringify(mem.list));else localStorage.removeItem(KEYP+mem.k)}}catch(e){}mem.ver++;syncSettings();redecorate()}
+ function save(){try{if(mem.k){var _sv=mem.list.filter(function(h){return h.id!=="gf-ext-pend"});if(_sv.length)localStorage.setItem(KEYP+mem.k,JSON.stringify(_sv));else localStorage.removeItem(KEYP+mem.k)}}catch(e){}mem.ver++;syncSettings();redecorate()}
  function lastColor(){try{var c=localStorage.getItem(LASTC);return COLS.indexOf(c)>=0?c:"y"}catch(e){return"y"}}
  /* ---------- page text index (whitespace removed, so where a page breaks never matters) ---------- */
  function isWs(c){return c<=" "||c===" "||c===" "||c===" "||c===" "||c===" "||c===" "||c==="​"||c==="﻿"}
@@ -5500,7 +5500,7 @@ body.gf-hl-on #gf-back-btn,body.gf-hl-on #gfm-back{display:none!important;pointe
    banner.querySelector("button").addEventListener("click",function(e){e.stopPropagation();endExt()})}
   banner.firstChild.textContent=msg;banner.style.display="flex"
  }
- function endExt(){ext=null;extTap=null;extMode=false;if(banner)banner.style.display="none";if(barOpen())closeBar();clearSel()}
+ function endExt(){if(mem&&mem.list&&mem.list.some(function(h){return h.id==="gf-ext-pend"})){mem.list=mem.list.filter(function(h){return h.id!=="gf-ext-pend"});mem.ver++;try{redecorate()}catch(e){}}ext=null;extTap=null;extMode=false;if(banner)banner.style.display="none";if(barOpen())closeBar();clearSel()}
  function mark(P,li,fwd){var s=P.ix.s,tot=total();return fwd?{snip:s.slice(li,li+60),pre:s.slice(Math.max(0,li-CTX),li),post:"",f:tot?P.n/tot:null}:{snip:s.slice(Math.max(0,li-60),li),pre:"",post:s.slice(li,li+CTX),f:tot?P.n/tot:null}}
  function cs(a,b){var n=0;while(n<a.length&&n<b.length&&a[a.length-1-n]===b[b.length-1-n])n++;return n}
  function cp(a,b){var n=0;while(n<a.length&&n<b.length&&a[n]===b[n])n++;return n}
@@ -5515,7 +5515,7 @@ body.gf-hl-on #gf-back-btn,body.gf-hl-on #gfm-back{display:none!important;pointe
   for(var i=0;i<sp.parts.length;i++){var Q=sp.parts[i];if(a>=Q.off&&a<Q.off+Q.ix.s.length){P=Q;break}}
   if(!P){flash("Couldn’t find the start");return}
   var st=mark(P,a-P.off,true),k=bookKey();
-  closeBar();ext={start:st,key:k};
+  var sb=sel.b,Sx=sp.S;closeBar();ext={start:st,key:k};try{if(sb>a){list();var tt0=total();var pv={id:"gf-ext-pend",q:Sx.slice(a,sb),a:Sx.slice(Math.max(0,a-CTX),a),z:Sx.slice(sb,sb+CTX),c:lastColor(),f:P.n&&tt0?+(P.n/tt0).toFixed(4):null,t:Date.now(),x:""};mem.list.push(pv);mem.ver++;redecorate()}}catch(_pe){}
   showBanner("Flip to where it should end, then press and hold the last word.")
  }
  function extDown(e){var t=e.target;if(t&&t.closest&&t.closest("#gf-ext-banner,#gf-hl-bar"))return;extTap={x:e.clientX,y:e.clientY,t:Date.now(),id:e.pointerId}}
