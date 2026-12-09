@@ -393,7 +393,7 @@ Third-party libraries remain subject to their own licenses.
     <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
       <div style="min-width:0;padding-right:10px;">
         <strong style="display:block;color:var(--gilt);font-size:16px;letter-spacing:.03em;">Gatefold Reader</strong>
-        <span style="display:block;margin-top:4px;font-size:12px;color:#eee7d5;">Version 1.5.1 · The Classic Edition · web 12/08-u</span>
+        <span style="display:block;margin-top:4px;font-size:12px;color:#eee7d5;">Version 1.5.1 · The Classic Edition · web 12/08-v</span>
       </div>
       <button id="gf-settings-close" type="button" aria-label="Close settings" style="width:36px;height:36px;border-radius:12px;border:1px solid rgba(198,161,91,.3);background:rgba(255,255,255,.05);color:#eee7d5;font-size:18px;">×</button>
     </div>
@@ -9394,7 +9394,34 @@ document.addEventListener('click',function(e){
   if(covers[g.key]!==undefined){if(covers[g.key])box.style.backgroundImage="url("+covers[g.key]+")",box.classList.add("img");return}
   coverQ.push({g:g,box:box});pump()
  }
- async function pump(){if(coverBusy)return;coverBusy=true;while(coverQ.length){var it=coverQ.shift();if(covers[it.g.key]===undefined)covers[it.g.key]=await coverOf(it.g.files[0]);if(covers[it.g.key]&&it.box.isConnected){it.box.style.backgroundImage="url("+covers[it.g.key]+")";it.box.classList.add("img")}}coverBusy=false}
+ function toData(blob){return new Promise(function(res){var u=URL.createObjectURL(blob),im=new Image();im.onload=function(){try{var w=240,h=Math.round(im.height*w/im.width),c=document.createElement("canvas");c.width=w;c.height=h;c.getContext("2d").drawImage(im,0,0,w,h);URL.revokeObjectURL(u);res(c.toDataURL("image/jpeg",.82))}catch(e){res(null)}};im.onerror=function(){res(null)};im.src=u})}
+ async function onlineCover(title){
+  try{
+   var q=title.replace(/\(.*?\)|\[.*?\]/g," ").replace(/\b(unabridged|abridged|audiobook|librivox)\b/ig," ").replace(/\s+/g," ").trim();if(!q)return"none";
+   var r=await fetch("https://openlibrary.org/search.json?title="+encodeURIComponent(q)+"&limit=5&fields=cover_i,title");if(!r.ok)return null;
+   var j=await r.json(),d=(j.docs||[]).filter(function(x){return x.cover_i})[0];if(!d)return"none";
+   var im=await fetch("https://covers.openlibrary.org/b/id/"+d.cover_i+"-M.jpg");if(!im.ok)return null;
+   var b=await im.blob();if(b.size<2500)return"none";
+   return await toData(b)||null
+  }catch(e){return null}
+ }
+ async function pump(){if(coverBusy)return;coverBusy=true;
+  while(coverQ.length){var it=coverQ.shift(),key=it.g.key;
+   if(covers[key]===undefined){
+    var ck="gf.cov."+key,c=null;try{c=localStorage.getItem(ck)}catch(e){}
+    if(c&&c.indexOf("data:")===0)covers[key]=c;
+    else if(c&&c.indexOf("none:")===0&&Date.now()-parseInt(c.slice(5),10)<12096e5)covers[key]="";
+    else{
+     var u=await coverOf(it.g.files[0]),d=null;
+     if(u){try{d=await toData(await(await fetch(u)).blob())}catch(e){}if(!d)d=u}
+     if(!d&&navigator.onLine!==false){var o=await onlineCover(it.g.title);if(o&&o.indexOf("data:")===0)d=o;else if(o==="none"){try{localStorage.setItem(ck,"none:"+Date.now())}catch(e){}}}
+     if(d&&d.indexOf("data:")===0){try{localStorage.setItem(ck,d)}catch(e){}}
+     covers[key]=d||""
+    }
+   }
+   if(covers[key]&&it.box.isConnected){it.box.style.backgroundImage="url("+covers[key]+")";it.box.classList.add("img")}
+  }
+  coverBusy=false}
  function leftTxt(sec){var h=Math.floor(sec/3600),m=Math.round(sec%3600/60);return(h?h+"h ":"")+m+"m left"}
  function tile(g,pr){
   var b=document.createElement("button");b.type="button";b.className="gt";
