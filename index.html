@@ -393,7 +393,7 @@ Third-party libraries remain subject to their own licenses.
     <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
       <div style="min-width:0;padding-right:10px;">
         <strong style="display:block;color:var(--gilt);font-size:16px;letter-spacing:.03em;">Gatefold Reader</strong>
-        <span style="display:block;margin-top:4px;font-size:12px;color:#eee7d5;">Version 1.5.1 · The Classic Edition · web 12/08-q</span>
+        <span style="display:block;margin-top:4px;font-size:12px;color:#eee7d5;">Version 1.5.1 · The Classic Edition · web 12/08-r</span>
       </div>
       <button id="gf-settings-close" type="button" aria-label="Close settings" style="width:36px;height:36px;border-radius:12px;border:1px solid rgba(198,161,91,.3);background:rgba(255,255,255,.05);color:#eee7d5;font-size:18px;">×</button>
     </div>
@@ -9234,14 +9234,20 @@ document.addEventListener('click',function(e){
  var tracks=[],cur=0,chapters=[],key="",url=null,seeking=false,sleepT=null,lastSave=0,pendingPos=null;
  function fmt(t){t=Math.max(0,Math.floor(t||0));var h=Math.floor(t/3600),m=Math.floor(t%3600/60),s=t%60;return(h?h+":"+(m<10?"0":""):"")+m+":"+(s<10?"0":"")+s}
  function store(){try{if(!key)return;localStorage.setItem("gf.audio."+key,JSON.stringify({t:cur,p:au.currentTime||0,r:au.playbackRate}))}catch(e){}}
- function open(){panel.classList.add("open");panel.setAttribute("aria-hidden","false");window.gfModalOpen=true}
- function close(){panel.classList.remove("open");panel.setAttribute("aria-hidden","true");window.gfModalOpen=false;store()}
+ function open(){try{var N0=NB();if(N0&&N0.hasAudioFolder()){var st0=$("gf-audio-scan");if(st0&&!found.length)st0.textContent="Scanning your audiobook folder…";N0.scanAudio()}}catch(e){}panel.classList.add("open");panel.setAttribute("aria-hidden","false");window.gfModalOpen=true}
+ function close(){panel.classList.remove("open");try{var T9=window.GfTts;if(au.paused&&T9&&T9.mediaState){window.gfAudioActive=false;nmedia.k="";if(window.NativeBridge&&window.NativeBridge.audioMode)window.NativeBridge.audioMode(false);T9.mediaState("idle","")}}catch(e){}panel.setAttribute("aria-hidden","true");window.gfModalOpen=false;store()}
  window.gfOpenAudio=open;
+ function mkRemote(id,name,size,rel){
+  var u="https://gfaudio.local/"+id+"?n="+encodeURIComponent(name);
+  return{name:name,size:size||0,type:"audio/*",webkitRelativePath:rel||"",gfUrl:u,
+   slice:function(a,b){return{arrayBuffer:function(){return fetch(u,{headers:{Range:"bytes="+a+"-"+(b-1)}}).then(function(r){return r.arrayBuffer()})}}}}
+ }
+ var NB=function(){try{return window.NativeBridge&&typeof window.NativeBridge.scanAudio==="function"?window.NativeBridge:null}catch(e){return null}};
  function natural(a,b){return a.name.localeCompare(b.name,undefined,{numeric:true,sensitivity:"base"})}
  function u32(b,o){return(b[o]<<24|b[o+1]<<16|b[o+2]<<8|b[o+3])>>>0}
  async function readChapters(file){
   try{
-   var pos=0,size=file.size;
+   var pos=0,size=file.size||1e13;
    while(pos<size){
     var h=new Uint8Array(await file.slice(pos,pos+16).arrayBuffer());if(h.length<8)break;
     var len=u32(h,0),type=String.fromCharCode(h[4],h[5],h[6],h[7]),hd=8;
@@ -9267,7 +9273,7 @@ document.addEventListener('click',function(e){
  function setSrc(i,pos){
   cur=Math.max(0,Math.min(tracks.length-1,i));
   if(url){try{URL.revokeObjectURL(url)}catch(e){}}
-  url=URL.createObjectURL(tracks[cur]);au.src=url;pendingPos=pos||0;
+  url=null;if(tracks[cur].gfUrl)au.src=tracks[cur].gfUrl;else{url=URL.createObjectURL(tracks[cur]);au.src=url}pendingPos=pos||0;
   $("gf-audio-name").textContent=tracks[cur].name.replace(/\.[^.]+$/,"");
   render()
  }
@@ -9290,9 +9296,11 @@ document.addEventListener('click',function(e){
  }
  au.addEventListener("loadedmetadata",function(){if(pendingPos){try{au.currentTime=Math.min(pendingPos,(au.duration||pendingPos)-1)}catch(e){}pendingPos=null}tick()});
  au.addEventListener("timeupdate",tick);
- au.addEventListener("play",function(){$("gf-audio-play").textContent="❚❚";$("gf-audio-play").setAttribute("aria-label","Pause");ms()});
- au.addEventListener("pause",function(){$("gf-audio-play").textContent="▶";$("gf-audio-play").setAttribute("aria-label","Play");store()});
+ au.addEventListener("play",function(){nmedia();$("gf-audio-play").textContent="❚❚";$("gf-audio-play").setAttribute("aria-label","Pause");ms()});
+ au.addEventListener("pause",function(){nmedia();$("gf-audio-play").textContent="▶";$("gf-audio-play").setAttribute("aria-label","Play");store()});
  au.addEventListener("ended",function(){if(!chapters.length&&cur<tracks.length-1){setSrc(cur+1,0);au.play()}else{store()}});
+ function nmedia(){try{var T=window.GfTts,N=window.NativeBridge;if(N&&typeof N.audioMode==="function")N.audioMode(true);window.gfAudioActive=true;if(T&&typeof T.mediaState==="function"){var st=!tracks.length?"idle":(au.paused?"pause":"play");var k=st+"|"+$("gf-audio-name").textContent;if(k!==nmedia.k){nmedia.k=k;T.mediaState(st,$("gf-audio-name").textContent||"Audiobook")}}}catch(e){}}
+ window.gfAudioMedia=function(c){try{if(c==="play"){au.play()}else if(c==="pause"){au.pause()}else if(c==="toggle"){au.paused?au.play():au.pause()}else if(c==="stop"){au.pause();store();var N=window.NativeBridge,T=window.GfTts;window.gfAudioActive=false;nmedia.k="";if(N&&N.audioMode)N.audioMode(false);if(T&&T.mediaState)T.mediaState("idle","")}else if(c==="next"){au.currentTime=Math.min(au.duration||1e9,au.currentTime+30)}else if(c==="prev"){au.currentTime=Math.max(0,au.currentTime-30)}}catch(e){}};
  function ms(){try{if(!navigator.mediaSession)return;navigator.mediaSession.metadata=new MediaMetadata({title:$("gf-audio-name").textContent,artist:$("gf-audio-sub").textContent||"Gatefold Reader"});navigator.mediaSession.setActionHandler("play",function(){au.play()});navigator.mediaSession.setActionHandler("pause",function(){au.pause()});navigator.mediaSession.setActionHandler("seekbackward",function(){au.currentTime=Math.max(0,au.currentTime-30)});navigator.mediaSession.setActionHandler("seekforward",function(){au.currentTime+=30});navigator.mediaSession.setActionHandler("previoustrack",function(){step(-1)});navigator.mediaSession.setActionHandler("nexttrack",function(){step(1)})}catch(e){}}
  function step(d){
   if(chapters.length){var ci=curChapter();if(d<0&&au.currentTime-(chapters[Math.max(ci,0)]||{t:0}).t>4){au.currentTime=chapters[Math.max(ci,0)].t;return}var n=Math.max(0,Math.min(chapters.length-1,ci+d));au.currentTime=chapters[n].t}
@@ -9310,7 +9318,7 @@ document.addEventListener('click',function(e){
  $("gf-audio-sleep").onchange=function(){clearTimeout(sleepT);var m=parseInt(this.value,10);if(m>0)sleepT=setTimeout(function(){au.pause();$("gf-audio-sleep").value="0"},m*60000)};
  $("gf-audio-close").onclick=close;$("gf-audio-one").onclick=function(){addMode=false;inp.click()};
  panel.addEventListener("click",function(e){if(e.target===panel)close()});
- var addMode=false;$("gf-audio-pick").onclick=function(){addMode=false;var imp=document.getElementById("gf-saved-library-import");if(imp){seenAll=0;seenAud=0;imp.click()}else inp.click()};$("gf-audio-add").onclick=function(){addMode=true;inp.click()};
+ var addMode=false;$("gf-audio-pick").onclick=function(){addMode=false;var N1=NB();if(N1&&typeof N1.pickAudioFolder==="function"){N1.pickAudioFolder();return}var imp=document.getElementById("gf-saved-library-import");if(imp){seenAll=0;seenAud=0;imp.click()}else inp.click()};$("gf-audio-add").onclick=function(){addMode=true;inp.click()};
  async function loadFiles(fs){if(!fs.length)return;
   if(addMode&&tracks.length){addMode=false;var curName=tracks[cur].name,pl=!au.paused,cp=au.currentTime;fs.forEach(function(f){if(!tracks.some(function(t){return t.name===f.name&&t.size===f.size}))tracks.push(f)});tracks.sort(natural);chapters=[];cur=tracks.findIndex(function(t){return t.name===curName});key=tracks.map(function(f){return f.name+":"+f.size}).join("|");if(key.length>200){var h2=0;for(var j=0;j<key.length;j++)h2=(h2*31+key.charCodeAt(j))|0;key=tracks.length+"|"+tracks[0].name+"|"+h2}render();$("gf-audio-add").style.display="";return}
   fs.sort(natural);tracks=fs;chapters=[];
@@ -9334,6 +9342,8 @@ document.addEventListener('click',function(e){
   found.forEach(function(f){var rp=f.webkitRelativePath||"",dir=rp.split("/").slice(0,-1).join("/");var multi=!/\.(m4b|m4a)$/i.test(f.name);var k=multi&&dir?"d:"+dir:"f:"+(rp||f.name)+f.size;if(!groups[k]){groups[k]=[];order.push(k)}groups[k].push(f)});
   order.forEach(function(k){var g=groups[k],b=document.createElement("button");b.type="button";var nm=g.length>1?(g[0].webkitRelativePath||"").split("/").slice(-2,-1)[0]||g[0].name:g[0].name.replace(/\.[^.]+$/,"");b.textContent="♪ "+nm+(g.length>1?" ("+g.length+" files)":"");b.onclick=function(){var pl=g.slice();loadFiles(pl)};box.appendChild(b)})
  }
+ window.gfAudioNativeList=function(arr){try{found=(arr||[]).map(function(o){return mkRemote(o.id,o.name,o.size,o.rel)});seenAll=seenAud=found.length;renderFound();var st=$("gf-audio-scan");if(st)st.textContent=found.length?found.length+" audio file"+(found.length===1?"":"s")+" in your audiobook folder.":"No audio files found in that folder."}catch(e){}};
+ window.gfOpenAudioUri=function(id,name,size){try{loadFiles([mkRemote(id,name,size,"")])}catch(e){}};
  window.gfAudioIngest=function(list,total){try{seenAll+=total||list.length;list.forEach(function(f){seenAud++;if(!found.some(function(x){return x.name===f.name&&x.size===f.size&&(x.webkitRelativePath||"")===(f.webkitRelativePath||"")}))found.push(f)});renderFound()}catch(e){}};
  var origSave=window.gfSaveNativeFolder;
  var wrappedSave=function(files){
