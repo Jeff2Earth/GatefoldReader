@@ -393,7 +393,7 @@ Third-party libraries remain subject to their own licenses.
     <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
       <div style="min-width:0;padding-right:10px;">
         <strong style="display:block;color:var(--gilt);font-size:16px;letter-spacing:.03em;">Gatefold Reader</strong>
-        <span style="display:block;margin-top:4px;font-size:12px;color:#eee7d5;">Version 1.5.1 · The Classic Edition · web 12/08-r</span>
+        <span style="display:block;margin-top:4px;font-size:12px;color:#eee7d5;">Version 1.5.1 · The Classic Edition · web 12/08-t</span>
       </div>
       <button id="gf-settings-close" type="button" aria-label="Close settings" style="width:36px;height:36px;border-radius:12px;border:1px solid rgba(198,161,91,.3);background:rgba(255,255,255,.05);color:#eee7d5;font-size:18px;">×</button>
     </div>
@@ -9183,6 +9183,25 @@ document.addEventListener('click',function(e){
 <style id="gf-audio-css">
 #gf-audio-panel{display:none;position:fixed;inset:0;z-index:2147483300;background:rgba(5,7,14,.8);padding:16px;box-sizing:border-box;align-items:center;justify-content:center;font-family:system-ui,-apple-system,sans-serif}
 #gf-audio-panel.open{display:flex}
+#gf-audio-card .gshelf{display:grid;grid-template-columns:repeat(3,1fr);gap:12px 10px;padding:4px 0 6px}
+#gf-audio-card .gt{display:flex;flex-direction:column;gap:5px;padding:0;min-height:0;background:none;border:0;text-align:left;border-radius:10px}
+#gf-audio-card .gc{position:relative;aspect-ratio:2/3;border-radius:8px;border:1px solid rgba(198,161,91,.35);background-size:cover;background-position:center;overflow:hidden;display:flex;align-items:flex-end;justify-content:flex-start;box-shadow:0 4px 12px rgba(0,0,0,.45)}
+#gf-audio-card .gc span{padding:8px 7px;font:600 13px/1.2 Georgia,serif;color:#f1e6c8;text-shadow:0 1px 3px #000;word-break:break-word}
+#gf-audio-card .gc.img span{display:none}
+#gf-audio-card .gc em{position:absolute;top:5px;right:5px;font:11px system-ui;font-style:normal;background:rgba(0,0,0,.6);color:#eee7d5;border-radius:8px;padding:2px 6px}
+#gf-audio-card .gc u{position:absolute;top:5px;left:5px;text-decoration:none;font:700 13px system-ui;background:#c6a15b;color:#111;border-radius:50%;width:22px;height:22px;display:flex;align-items:center;justify-content:center}
+#gf-audio-card .gp{height:4px;border-radius:2px;background:rgba(255,255,255,.14);overflow:hidden}
+#gf-audio-card .gp i{display:block;height:100%;background:#c6a15b}
+#gf-audio-card .gt small{font:12px/1.25 system-ui;color:#d9d1bd;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#gf-audio-card .gcont{display:flex;align-items:center;gap:14px;width:100%;text-align:left;margin-bottom:10px;background:linear-gradient(135deg,rgba(198,161,91,.22),rgba(198,161,91,.06))!important;border-color:rgba(198,161,91,.6)!important}
+#gf-audio-card .gcont b{font-size:22px;color:#c6a15b}
+#gf-audio-card .gcont span{display:flex;flex-direction:column;min-width:0}
+#gf-audio-card .gcont small{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#c6a15b}
+#gf-audio-card .gcont strong{font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#gf-audio-card .gcont em{font-style:normal;font-size:13px;color:#cfc6af}
+#gf-audio-card .gsb{display:flex;gap:8px;margin:0 0 10px}
+#gf-audio-card .gsb input{flex:1;min-width:0;font:16px system-ui;color:#eee7d5;background:rgba(255,255,255,.06);border:1px solid rgba(198,161,91,.35);border-radius:12px;padding:10px 14px;min-height:44px}
+
 #gf-audio-card{width:min(96vw,560px);max-height:92vh;overflow:auto;padding:16px;border-radius:18px;border:1px solid rgba(198,161,91,.42);background:linear-gradient(180deg,#121522,#090b13);box-shadow:0 18px 50px rgba(0,0,0,.6);color:#eee7d5}
 #gf-audio-card .ah{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}
 #gf-audio-card .ah strong{color:#c6a15b;font-size:18px}
@@ -9207,7 +9226,7 @@ document.addEventListener('click',function(e){
 <div id="gf-audio-panel" aria-hidden="true">
  <div id="gf-audio-card" role="dialog" aria-modal="true" aria-labelledby="gf-audio-title">
   <div class="ah"><strong id="gf-audio-title">Audiobook</strong><button class="ax" id="gf-audio-close" type="button" aria-label="Close audiobook player">×</button></div>
-  <button class="pick" id="gf-audio-pick" type="button">Scan my Books folder for audiobooks</button><div class="as" id="gf-audio-scan"></div><div class="al" id="gf-audio-found" style="max-height:24vh;margin-bottom:8px;border-top:0;padding-top:0"></div><button id="gf-audio-one" type="button" style="width:100%;margin-bottom:10px">Or pick a single audio file</button><button class="pick" id="gf-audio-add" type="button" style="display:none">Add another file (next part)</button>
+  <button class="pick" id="gf-audio-pick" type="button">Scan my Books folder for audiobooks</button><div class="as" id="gf-audio-scan"></div><div class="al" id="gf-audio-found" style="max-height:52vh;margin-bottom:8px;border-top:0;padding-top:0;display:block"></div><button id="gf-audio-one" type="button" style="width:100%;margin-bottom:10px">Or pick a single audio file</button><button class="pick" id="gf-audio-add" type="button" style="display:none">Add another file (next part)</button>
   <div class="at" id="gf-audio-name">No audiobook loaded</div>
   <div class="as" id="gf-audio-sub"></div>
   <input type="range" id="gf-audio-seek" min="0" max="1000" value="0" aria-label="Position">
@@ -9223,7 +9242,7 @@ document.addEventListener('click',function(e){
    <select id="gf-audio-rate" aria-label="Speed"><option value="0.75">0.75×</option><option value="1" selected>1×</option><option value="1.15">1.15×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option><option value="1.75">1.75×</option><option value="2">2×</option></select>
    <select id="gf-audio-sleep" aria-label="Sleep timer"><option value="0">Sleep: off</option><option value="10">10 min</option><option value="20">20 min</option><option value="30">30 min</option><option value="45">45 min</option><option value="60">60 min</option></select>
   </div>
-  <select id="gf-audio-chap" aria-label="Chapter" style="width:100%;margin:0 0 6px"></select><div class="al" id="gf-audio-list" style="display:none"></div>
+  <select id="gf-audio-chap" aria-label="Chapter" style="display:none;width:100%;margin:0 0 6px"></select><div class="al" id="gf-audio-list" style="display:none"></div>
   <div class="note">Plays MP3, M4B, M4A, AAC, OGG, FLAC and WAV. Protected Audible files can’t be played. Audiobooks found in your Books folder are listed above; tap one to play. It resumes where you stopped.</div>
  </div>
 </div>
@@ -9233,7 +9252,7 @@ document.addEventListener('click',function(e){
  var panel=$("gf-audio-panel"),inp=$("gf-audio-input"),au=new Audio();au.preload="metadata";
  var tracks=[],cur=0,chapters=[],key="",url=null,seeking=false,sleepT=null,lastSave=0,pendingPos=null;
  function fmt(t){t=Math.max(0,Math.floor(t||0));var h=Math.floor(t/3600),m=Math.floor(t%3600/60),s=t%60;return(h?h+":"+(m<10?"0":""):"")+m+":"+(s<10?"0":"")+s}
- function store(){try{if(!key)return;localStorage.setItem("gf.audio."+key,JSON.stringify({t:cur,p:au.currentTime||0,r:au.playbackRate}))}catch(e){}}
+ function store(){try{if(!key)return;var d0=au.duration;if(!(d0>0)){try{d0=(JSON.parse(localStorage.getItem("gf.audio."+key)||"{}")).d||0}catch(e0){d0=0}}localStorage.setItem("gf.audio."+key,JSON.stringify({t:cur,p:au.currentTime||0,r:au.playbackRate,d:d0,n:Date.now()}));localStorage.setItem("gf.audio.last",key)}catch(e){}}
  function open(){try{var N0=NB();if(N0&&N0.hasAudioFolder()){var st0=$("gf-audio-scan");if(st0&&!found.length)st0.textContent="Scanning your audiobook folder…";N0.scanAudio()}}catch(e){}panel.classList.add("open");panel.setAttribute("aria-hidden","false");window.gfModalOpen=true}
  function close(){panel.classList.remove("open");try{var T9=window.GfTts;if(au.paused&&T9&&T9.mediaState){window.gfAudioActive=false;nmedia.k="";if(window.NativeBridge&&window.NativeBridge.audioMode)window.NativeBridge.audioMode(false);T9.mediaState("idle","")}}catch(e){}panel.setAttribute("aria-hidden","true");window.gfModalOpen=false;store()}
  window.gfOpenAudio=open;
@@ -9243,6 +9262,7 @@ document.addEventListener('click',function(e){
    slice:function(a,b){return{arrayBuffer:function(){return fetch(u,{headers:{Range:"bytes="+a+"-"+(b-1)}}).then(function(r){return r.arrayBuffer()})}}}}
  }
  var NB=function(){try{return window.NativeBridge&&typeof window.NativeBridge.scanAudio==="function"?window.NativeBridge:null}catch(e){return null}};
+ function keyOf(fs){var a=fs.slice().sort(natural),k=a.map(function(f){return f.name+":"+f.size}).join("|");if(k.length>200){var h=0;for(var i=0;i<k.length;i++)h=(h*31+k.charCodeAt(i))|0;k=a.length+"|"+a[0].name+"|"+h}return k}
  function natural(a,b){return a.name.localeCompare(b.name,undefined,{numeric:true,sensitivity:"base"})}
  function u32(b,o){return(b[o]<<24|b[o+1]<<16|b[o+2]<<8|b[o+3])>>>0}
  async function readChapters(file){
@@ -9322,7 +9342,7 @@ document.addEventListener('click',function(e){
  async function loadFiles(fs){if(!fs.length)return;
   if(addMode&&tracks.length){addMode=false;var curName=tracks[cur].name,pl=!au.paused,cp=au.currentTime;fs.forEach(function(f){if(!tracks.some(function(t){return t.name===f.name&&t.size===f.size}))tracks.push(f)});tracks.sort(natural);chapters=[];cur=tracks.findIndex(function(t){return t.name===curName});key=tracks.map(function(f){return f.name+":"+f.size}).join("|");if(key.length>200){var h2=0;for(var j=0;j<key.length;j++)h2=(h2*31+key.charCodeAt(j))|0;key=tracks.length+"|"+tracks[0].name+"|"+h2}render();$("gf-audio-add").style.display="";return}
   fs.sort(natural);tracks=fs;chapters=[];
-  key=fs.map(function(f){return f.name+":"+f.size}).join("|");if(key.length>200){var h=0;for(var i=0;i<key.length;i++)h=(h*31+key.charCodeAt(i))|0;key=fs.length+"|"+fs[0].name+"|"+h}
+  key=keyOf(fs);
   var saved=null;try{saved=JSON.parse(localStorage.getItem("gf.audio."+key)||"null")}catch(e){}
   if(fs.length===1&&/\.(m4b|m4a|mp4)$/i.test(fs[0].name))chapters=await readChapters(fs[0]);
   var rate=saved&&saved.r?saved.r:1;au.playbackRate=rate;$("gf-audio-rate").value=String(rate);
@@ -9334,13 +9354,77 @@ document.addEventListener('click',function(e){
  inp.addEventListener("change",function(){var fs=Array.prototype.slice.call(inp.files||[]).filter(isAud);inp.value="";loadFiles(fs)});
  /* ---- audiobooks found by the folder scan ---- */
  var found=[],seenAll=0,seenAud=0;
+ 
+ /* ---- shelf: cover tiles, progress, continue card, search ---- */
+ var covers={},coverQ=[],coverBusy=false,shelfQ="",shelfSort="recent";
+ function pretty(st){return st.replace(/[_]+/g," ").replace(/([a-z])([A-Z])/g,"$1 $2").replace(/\s+/g," ").trim()}
+ function stemOf(n){var b=n.replace(/\.[^.]+$/,"");b=b.replace(/[\s_\-]*libri\s*vox$/i,"");b=b.replace(/[\s_\-.]*(part|disc|disk|cd|chapter|ch|track)?[\s_\-.]*\d+(\s*[-–]\s*\d+)?\s*$/i,"");return b||n.replace(/\.[^.]+$/,"")}
+ function groupFound(){
+  var groups={},order=[];
+  found.forEach(function(f){var rp=f.webkitRelativePath||"",segs=rp.split("/");var dir=segs.slice(0,-1).join("/");var deep=segs.length>2;var st=stemOf(f.name);var k=(deep?"d:"+dir:"s:"+dir+"|"+st.toLowerCase());if(deep===false&&/\.(m4b)$/i.test(f.name))k="f:"+rp+f.size;if(!groups[k]){groups[k]={files:[],deep:deep,title:deep?pretty(segs[segs.length-2]):pretty(st)};order.push(k)}groups[k].files.push(f)});
+  return order.map(function(k){var g=groups[k];g.files.sort(natural);g.key=keyOf(g.files);if(g.files.length===1&&!g.deep)g.title=pretty(g.files[0].name.replace(/\.[^.]+$/,""));return g})
+ }
+ function progOf(g){var r=null;try{r=JSON.parse(localStorage.getItem("gf.audio."+g.key)||"null")}catch(e){}if(!r)return{f:0,n:0,left:0,t:0};var n=g.files.length,d=r.d||0,f=0;if(d>0)f=Math.min(1,((n>1?(r.t||0):0)+(r.p||0)/d)/n);return{f:f,n:r.n||0,left:(n===1&&d>0)?Math.max(0,d-(r.p||0)):0,t:r.t||0,p:r.p||0}}
+ function hue(s){var h=0;for(var i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))|0;return Math.abs(h)%360}
+ function u32b(b,o){return(b[o]<<24|b[o+1]<<16|b[o+2]<<8|b[o+3])>>>0}
+ async function findMoov(file){var pos=0,size=file.size||1e13;while(pos<size){var h=new Uint8Array(await file.slice(pos,pos+16).arrayBuffer());if(h.length<8)break;var len=u32b(h,0),type=String.fromCharCode(h[4],h[5],h[6],h[7]);if(len===1)len=u32b(h,8)*4294967296+u32b(h,12);else if(len===0)len=size-pos;if(len<8)break;if(type==="moov"){if(len>40e6)return null;return new Uint8Array(await file.slice(pos,pos+len).arrayBuffer())}pos+=len}return null}
+ function mimeOf(b){return b[0]===0x89&&b[1]===0x50?"image/png":"image/jpeg"}
+ async function coverOf(file){
+  try{
+   if(/\.(m4b|m4a|mp4)$/i.test(file.name)){
+    var mb=await findMoov(file);if(!mb)return null;
+    for(var i=4;i<mb.length-16;i++){if(mb[i]===99&&mb[i+1]===111&&mb[i+2]===118&&mb[i+3]===114){var sz=u32b(mb,i-4),end=Math.min(mb.length,i-4+sz);for(var j=i+4;j<end-8;j++){if(mb[j]===100&&mb[j+1]===97&&mb[j+2]===116&&mb[j+3]===97){var st=j+12;return URL.createObjectURL(new Blob([mb.subarray(st,end)],{type:mimeOf(mb.subarray(st,st+4))}))}}}}
+    return null
+   }
+   if(/\.mp3$/i.test(file.name)){
+    var h=new Uint8Array(await file.slice(0,10).arrayBuffer());if(String.fromCharCode(h[0],h[1],h[2])!=="ID3")return null;
+    var ver=h[3],tsz=(h[6]<<21)|(h[7]<<14)|(h[8]<<7)|h[9];tsz=Math.min(tsz,6e6);
+    var b=new Uint8Array(await file.slice(10,10+tsz).arrayBuffer()),p=0;
+    while(p+10<=b.length){var id=String.fromCharCode(b[p],b[p+1],b[p+2],b[p+3]);if(!/^[A-Z0-9]{4}$/.test(id))break;var fl=ver===4?((b[p+4]<<21)|(b[p+5]<<14)|(b[p+6]<<7)|b[p+7]):u32b(b,p+4);var bs=p+10,be=bs+fl;if(be>b.length)break;
+     if(id==="APIC"){var enc=b[bs],q=bs+1;while(q<be&&b[q]!==0)q++;q+=2;if(enc===1||enc===2){while(q+1<be&&!(b[q]===0&&b[q+1]===0))q+=2;q+=2}else{while(q<be&&b[q]!==0)q++;q++}return URL.createObjectURL(new Blob([b.subarray(q,be)],{type:mimeOf(b.subarray(q,q+4))}))}
+     p=be}
+    return null
+   }
+  }catch(e){}
+  return null
+ }
+ function queueCover(g,box){
+  if(covers[g.key]!==undefined){if(covers[g.key])box.style.backgroundImage="url("+covers[g.key]+")",box.classList.add("img");return}
+  coverQ.push({g:g,box:box});pump()
+ }
+ async function pump(){if(coverBusy)return;coverBusy=true;while(coverQ.length){var it=coverQ.shift();if(covers[it.g.key]===undefined)covers[it.g.key]=await coverOf(it.g.files[0]);if(covers[it.g.key]&&it.box.isConnected){it.box.style.backgroundImage="url("+covers[it.g.key]+")";it.box.classList.add("img")}}coverBusy=false}
+ function leftTxt(sec){var h=Math.floor(sec/3600),m=Math.round(sec%3600/60);return(h?h+"h ":"")+m+"m left"}
+ function tile(g,pr){
+  var b=document.createElement("button");b.type="button";b.className="gt";
+  var c=document.createElement("div");c.className="gc";c.style.background="linear-gradient(160deg,hsl("+hue(g.title)+",35%,26%),hsl("+((hue(g.title)+40)%360)+",40%,14%))";
+  var tx=document.createElement("span");tx.textContent=g.title;c.appendChild(tx);
+  if(g.files.length>1){var bd=document.createElement("em");bd.textContent=g.files.length+" parts";c.appendChild(bd)}
+  if(pr.f>0.97){var ck=document.createElement("u");ck.textContent="✓";c.appendChild(ck)}
+  var bar=document.createElement("div");bar.className="gp";var ii=document.createElement("i");ii.style.width=Math.round(pr.f*100)+"%";bar.appendChild(ii);
+  var lb=document.createElement("small");lb.textContent=g.title;
+  b.appendChild(c);b.appendChild(bar);b.appendChild(lb);
+  b.onclick=function(){loadFiles(g.files.slice()).then(function(){try{au.play()}catch(e){}})};
+  queueCover(g,c);return b
+ }
  function renderFound(){
   var box=$("gf-audio-found");if(!box)return;box.innerHTML="";
-  var st=$("gf-audio-scan");if(st)st.textContent=seenAll?("Last folder scan: "+seenAll+" file"+(seenAll===1?"":"s")+" checked, "+seenAud+" audio."):"";
-  if(!found.length){return}
-  var groups={},order=[];
-  found.forEach(function(f){var rp=f.webkitRelativePath||"",dir=rp.split("/").slice(0,-1).join("/");var multi=!/\.(m4b|m4a)$/i.test(f.name);var k=multi&&dir?"d:"+dir:"f:"+(rp||f.name)+f.size;if(!groups[k]){groups[k]=[];order.push(k)}groups[k].push(f)});
-  order.forEach(function(k){var g=groups[k],b=document.createElement("button");b.type="button";var nm=g.length>1?(g[0].webkitRelativePath||"").split("/").slice(-2,-1)[0]||g[0].name:g[0].name.replace(/\.[^.]+$/,"");b.textContent="♪ "+nm+(g.length>1?" ("+g.length+" files)":"");b.onclick=function(){var pl=g.slice();loadFiles(pl)};box.appendChild(b)})
+  var st=$("gf-audio-scan");if(st&&!st.textContent)st.textContent=seenAll?("Last folder scan: "+seenAll+" file"+(seenAll===1?"":"s")+" checked, "+seenAud+" audio."):"";
+  if(!found.length)return;
+  var gs=groupFound().map(function(g){return{g:g,p:progOf(g)}});
+  var last=null;try{last=localStorage.getItem("gf.audio.last")}catch(e){}
+  var cont=gs.filter(function(x){return x.g.key===last&&x.p.f>0&&x.p.f<0.97})[0];
+  if(cont){var cb=document.createElement("button");cb.type="button";cb.className="gcont";var left=cont.p.left?leftTxt(cont.p.left):(cont.g.files.length>1?"Part "+((cont.p.t||0)+1)+" of "+cont.g.files.length:Math.round(cont.p.f*100)+"%");
+   cb.innerHTML="<b>▶</b><span><small>Continue listening</small><strong></strong><em></em></span>";cb.querySelector("strong").textContent=cont.g.title;cb.querySelector("em").textContent=Math.round(cont.p.f*100)+"% · "+left;
+   cb.onclick=function(){loadFiles(cont.g.files.slice()).then(function(){try{au.play()}catch(e){}})};box.appendChild(cb)}
+  var bar=document.createElement("div");bar.className="gsb";
+  var q=document.createElement("input");q.type="search";q.placeholder="Search audiobooks";q.value=shelfQ;
+  var so=document.createElement("select");so.innerHTML='<option value="recent">Recent</option><option value="title">Title</option>';so.value=shelfSort;
+  bar.appendChild(q);bar.appendChild(so);box.appendChild(bar);
+  var grid=document.createElement("div");grid.className="gshelf";box.appendChild(grid);
+  function draw(){grid.innerHTML="";var ql=shelfQ.toLowerCase();var list=gs.filter(function(x){return!ql||x.g.title.toLowerCase().indexOf(ql)>=0});
+   list.sort(shelfSort==="title"?function(a,b){return a.g.title.localeCompare(b.g.title,undefined,{numeric:true})}:function(a,b){return(b.p.n-a.p.n)||a.g.title.localeCompare(b.g.title,undefined,{numeric:true})});
+   list.forEach(function(x){grid.appendChild(tile(x.g,x.p))});if(!list.length){var e=document.createElement("div");e.className="as";e.textContent="No matches.";grid.appendChild(e)}}
+  q.oninput=function(){shelfQ=q.value;draw()};so.onchange=function(){shelfSort=so.value;draw()};draw()
  }
  window.gfAudioNativeList=function(arr){try{found=(arr||[]).map(function(o){return mkRemote(o.id,o.name,o.size,o.rel)});seenAll=seenAud=found.length;renderFound();var st=$("gf-audio-scan");if(st)st.textContent=found.length?found.length+" audio file"+(found.length===1?"":"s")+" in your audiobook folder.":"No audio files found in that folder."}catch(e){}};
  window.gfOpenAudioUri=function(id,name,size){try{loadFiles([mkRemote(id,name,size,"")])}catch(e){}};
@@ -9354,6 +9438,7 @@ document.addEventListener('click',function(e){
  };
  try{Object.defineProperty(window,"gfSaveNativeFolder",{configurable:true,get:function(){return wrappedSave},set:function(f){origSave=f}})}catch(_d){window.gfSaveNativeFolder=wrappedSave}
  renderFound();
+ try{if(NB()&&typeof NB().pickAudioFolder==="function")$("gf-audio-pick").textContent="Choose audiobook folder"}catch(e){}
  var btn=$("gf-load-audio");
  if(btn)btn.addEventListener("click",function(e){e.stopPropagation();var m=$("gf-load-menu");if(m){m.classList.remove("open");m.setAttribute("aria-hidden","true")}open()});
  window.addEventListener("pagehide",store);
