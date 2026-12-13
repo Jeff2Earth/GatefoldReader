@@ -393,7 +393,7 @@ Third-party libraries remain subject to their own licenses.
     <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
       <div style="min-width:0;padding-right:10px;">
         <strong style="display:block;color:var(--gilt);font-size:16px;letter-spacing:.03em;">Gatefold Reader</strong>
-        <span style="display:block;margin-top:4px;font-size:12px;color:#eee7d5;">Version 1.5.1 · The Classic Edition · web 12/12-a</span>
+        <span style="display:block;margin-top:4px;font-size:12px;color:#eee7d5;">Version 1.5.1 · The Classic Edition · web 12/13-a</span>
       </div>
       <button id="gf-settings-close" type="button" aria-label="Close settings" style="width:36px;height:36px;border-radius:12px;border:1px solid rgba(198,161,91,.3);background:rgba(255,255,255,.05);color:#eee7d5;font-size:18px;">×</button>
     </div>
@@ -7007,7 +7007,7 @@ body.gf-tts-on #gfm-back,body.gf-tts-on #gfm-btn{display:none!important;}
  function gfNB(){try{return window.NativeBridge||null}catch(_){return null}}
  /* Keeps the phone's speaker path awake: an inaudible hiss plays while reading so the amplifier does not power down in the pauses between sentences and fade the next one in. */
  var _wCtx=null,_wSrc=null,_wGain=null,_wOff=0;
- function gfWarmGet(){try{return localStorage.getItem('gfWarm')!=='0'}catch(_){return true}}
+ function gfWarmGet(){return false}
  function gfWarmSet(v){try{localStorage.setItem('gfWarm',v?'1':'0')}catch(_){}gfWarm(v&&_wWant)}
  var _wWant=false;
  function gfWarm(on){
@@ -7115,12 +7115,10 @@ body.gf-tts-on #gfm-back,body.gf-tts-on #gfm-btn{display:none!important;}
   var vk=null;try{var T0=window.GfTts;if(T0&&typeof T0.volumeKeyPause==='function')vk=!!T0.volumeKeyPause()}catch(_){vk=null}
   if(vk!==null)h+='<button type="button" class="vp-book vp-vol'+(vk?' on':'')+'">'+(vk?'✓ Volume-down pauses reading (app open)':'Volume-down pauses reading (app open)')+'</button>';
   h+='<button type="button" class="vp-book vp-hlm'+(_follow==='hl'?' on':'')+'">'+(_follow==='hl'?'✓ Highlighting the word being read':'Highlight the word being read (instead of the ball)')+'</button>';
-  h+='<button type="button" class="vp-book vp-tlg">Copy debug log (for tuning)</button>';
   var _awk=gfAwakeGet(),_sl=gfSleepGet();
   var _eth=gfEthGet();
   h+='<button type="button" class="vp-book vp-eth'+(_eth?' on':'')+'">'+(_eth?'✓ Saying old -eth verbs in modern form (maketh → makes)':'Say old -eth verbs in modern form (maketh → makes)')+'</button>';
   var _wm=gfWarmGet();
-  h+='<button type="button" class="vp-book vp-wrm'+(_wm?' on':'')+'">'+(_wm?'✓ Keeping the speaker awake between sentences':'Keep the speaker awake between sentences')+'</button>';
   h+='<button type="button" class="vp-book vp-awk'+(_awk?' on':'')+'">'+(_awk?'✓ Keeping the screen awake':'Keep the screen awake while reading')+'</button>';
   h+='<button type="button" class="vp-book vp-slp'+(_sl.m?' on':'')+'">'+(_sl.m?'✓ Sleep timer: pauses in '+_sl.left+' min (tap to change)':'Sleep timer: off (tap to set)')+'</button>';
   h+='<div class="vp-row2"><button type="button" class="vp-pron">Pronunciations…</button><button type="button" class="vp-test">▶ Hear it</button></div>';
