@@ -393,7 +393,7 @@ Third-party libraries remain subject to their own licenses.
     <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
       <div style="min-width:0;padding-right:10px;">
         <strong style="display:block;color:var(--gilt);font-size:16px;letter-spacing:.03em;">Gatefold Reader</strong>
-        <span style="display:block;margin-top:4px;font-size:12px;color:#eee7d5;">Version 1.5.1 · The Classic Edition · web 12/20-a</span>
+        <span style="display:block;margin-top:4px;font-size:12px;color:#eee7d5;">Version 1.5.1 · The Classic Edition · web 12/21-a</span>
       </div>
       <button id="gf-settings-close" type="button" aria-label="Close settings" style="width:36px;height:36px;border-radius:12px;border:1px solid rgba(198,161,91,.3);background:rgba(255,255,255,.05);color:#eee7d5;font-size:18px;">×</button>
     </div>
@@ -1933,7 +1933,7 @@ function gfIdxSettled(){clearTimeout(gfIdxScrollT);gfIdxScrollT=setTimeout(funct
 ["touchstart","touchmove"].forEach(function(t){document.addEventListener(t,function(ev){gfIdxTouches=(ev.touches||[]).length;if(!gfIndexOpen())return;gfIdxActivity();if(t==="touchmove"){gfIdxScrolling=true;gfIdxSettled()}},{capture:true,passive:true})});
 ["touchend","touchcancel"].forEach(function(t){document.addEventListener(t,function(ev){gfIdxTouches=(ev.touches||[]).length;if(gfIndexOpen()){gfIdxScrolling=true;gfIdxSettled()}},{capture:true,passive:true})});
 ["scroll","wheel"].forEach(function(t){document.addEventListener(t,function(){if(!gfIndexOpen())return;gfIdxActivity();gfIdxScrolling=true;gfIdxSettled()},{capture:true,passive:true})});
-function gfIndexArmFailsafe(){clearTimeout(gfIndexFailsafe);gfIndexFailsafe=setTimeout(function(){gfIndexFailsafe=null;if(gfIndexOpen())Ra()},15000)}
+function gfIndexArmFailsafe(){clearTimeout(gfIndexFailsafe);gfIndexFailsafe=setTimeout(function(){gfIndexFailsafe=null;if(!gfIndexOpen())return;if(gfIndexChoosing||gfIdxBusy()||(document.activeElement&&document.activeElement.tagName==="SELECT"&&Gr.contains(document.activeElement))){gfIndexArmFailsafe();return}Ra()},15000)}
 function gfIndexBegin(){gfIndexChosen=false;gfIndexChoosing=false;Fa();gfIndexArmFailsafe()}
 function gfIndexSelected(){gfIndexChosen=true;gfIndexChoosing=false;La()}
 document.addEventListener("pointerdown",function(ev){
@@ -1945,7 +1945,7 @@ document.addEventListener("pointerdown",function(ev){
  gfIndexPointers.delete(ev.pointerId);if(gfIndexOpen())La();
 },true)});
 window.addEventListener("blur",function(){gfIndexPointers.clear()});
-[Mr,Zr,Yr].forEach(function(select){select.addEventListener("blur",function(){gfIndexChoosing=false;if(gfIndexOpen())La()})});
+[Mr,Zr,Yr].forEach(function(select){select.addEventListener("blur",function(){/* the native picker can fire blur while its list is still open and being scrolled, so give a long grace period instead of the normal 5 s */gfIndexChoosing=false;if(gfIndexOpen())La(20000)})});
 function Fa(){if(wa){clearTimeout(wa);wa=null}}function La(delay){Fa();if(gfSliderDragging)return;if(Jr&&Jr.style.display!=="none")return;
 if(gfIndexOpen()&&(!gfIndexChosen||gfIndexChoosing||gfIdxBusy()))return;
 wa=setTimeout(function(){wa=null;if(gfSliderDragging)return;if(Jr&&Jr.style.display!=="none")return;
