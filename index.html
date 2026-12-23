@@ -393,7 +393,7 @@ Third-party libraries remain subject to their own licenses.
     <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
       <div style="min-width:0;padding-right:10px;">
         <strong style="display:block;color:var(--gilt);font-size:16px;letter-spacing:.03em;">Gatefold Reader</strong>
-        <span style="display:block;margin-top:4px;font-size:12px;color:#eee7d5;">Version 1.5.1 · The Classic Edition · web 12/21-b</span>
+        <span style="display:block;margin-top:4px;font-size:12px;color:#eee7d5;">Version 1.5.1 · The Classic Edition · web 12/23-c</span>
       </div>
       <button id="gf-settings-close" type="button" aria-label="Close settings" style="width:36px;height:36px;border-radius:12px;border:1px solid rgba(198,161,91,.3);background:rgba(255,255,255,.05);color:#eee7d5;font-size:18px;">×</button>
     </div>
@@ -4350,9 +4350,12 @@ body.gf-touring #gf-home .hs:not(.gear),body.gf-touring #gf-home .hs-lab{opacity
   {home:false,g:"r",t:"Bookmarks",d:"Double-tap the top-right corner to add or remove a bookmark (up to 4). Tap a colored tab to jump to it. Press and hold a tab to remove a specific one.",rects:function(){return fallback($("gf-bookmark-rail"),175,70,"r")}},
   {home:false,g:"r",t:"Go back to where you were",d:"Jumped somewhere with the Index, Search, a bookmark or the Pages bar? Tap the bottom center to return to your previous spot.",rects:function(){return fallback($("gf-back-btn"),76,52,"c")}},
   {home:false,g:"r",t:"Tap any word to look it up",d:"While reading, tap any word to open the dictionary — pronunciation (with audio), definition, word origin and example sentences. Words you've looked up before work offline too.",rects:bookHalves},
-  {home:false,g:"r",t:"Corner shortcuts",d:"Double-tap the top-left corner to jump to the chapter Index. Double-tap the top-right corner to open Search. Double-tap the bottom-left corner to open the Pages bar. Double-tap the bottom-right corner to add or remove a bookmark.",rects:function(){var W=innerWidth,H=innerHeight;return [{x:0,y:0,w:100,h:100},{x:W-100,y:0,w:100,h:100},{x:0,y:H-100,w:100,h:100},{x:W-100,y:H-100,w:100,h:100}]}},
+  {home:false,g:"r",t:"Highlight and take notes",d:"Press and hold a word, then drag to stretch the selection. Tap a color to highlight it, or add a note. To carry a highlight onto the next page, tap the continue button, flip the page, then press and hold the last word.",rects:bookHalves},
+  {home:false,g:"r",t:"Read aloud",d:"Tap READ at the bottom right and the page is read to you. Use the player to pause, skip, change the speed or pick a voice. Next time, it offers to resume where you left off.",rects:function(){return fallback($("gf-tts-btn"),96,46,"r")}},
+  {home:false,g:"r",t:"Corner shortcuts",d:"Double-tap the top-left corner to jump to the chapter Index. Double-tap the top-right corner to add or remove a bookmark. Double-tap the bottom-left corner to open Search. Double-tap the bottom-right corner to open the Pages bar.",rects:function(){var W=innerWidth,H=innerHeight;return [{x:0,y:0,w:100,h:100},{x:W-100,y:0,w:100,h:100},{x:0,y:H-100,w:100,h:100},{x:W-100,y:H-100,w:100,h:100}]}},
   {home:true,g:"h",t:"Index",d:"Chapters and sections of your book. For a Bible, the list of books and chapters.",rects:homeHS("index")},
   {home:true,g:"h",t:"Books",d:"Your library: Classics, saved books, online books, or open a file from your device.",rects:homeHS("books")},
+  {home:true,g:"h",t:"Audiobooks",d:"Tap Books, then Audiobook to play an MP3 or M4B file, or choose your audiobook folder to build a shelf of covers. Playback carries on with the screen off, with controls on your lock screen.",rects:homeHS("books")},
   {home:true,g:"h",t:"Search",d:"Search the text of the book you have open.",rects:homeHS("search")},
   {home:true,g:"h",t:"Settings",d:"Theme, page layout, sound, fullscreen and help.",rects:function(){var a=R(document.querySelector('#gf-home .hs[data-k="gear"]'),10),l=R(document.querySelector("#gf-home .hs-lab"),4);if(a&&l){var x=Math.min(a.x,l.x),y=Math.min(a.y,l.y),x2=Math.max(a.x+a.w,l.x+l.w),y2=Math.max(a.y+a.h,l.y+l.h);return [{x:x,y:y,w:x2-x,h:y2-y}]}return [a]}},
   {home:true,g:"f",t:"Pages",d:"Tap Pages, then slide the thin line that appears level with Search. Let go to jump to that page.",rects:function(){return [R(document.querySelector("#gf-home .hs.pages"),10)]}},
@@ -5436,8 +5439,16 @@ body.gf-hl-on #gf-back-btn,body.gf-hl-on #gfm-back{display:none!important;pointe
   var G=g={id:e.pointerId,x:e.clientX,y:e.clientY,el:e.target};
   G.t=setTimeout(function(){if(g===G&&!G.moved)begin(G)},HOLD)
  },true);
+ var holdPickUntil=0;
  function begin(G){
   if(blocked(G.el)||!stateRead()||!bookKey())return;
+  /* "Flip to where it should end, then press and hold the last word": a hold during that mode picks the end word (a quick tap already did) */
+  if(ext&&!barOpen()){
+   var fe={target:G.el,clientX:G.x,clientY:G.y,stopImmediatePropagation:function(){},preventDefault:function(){}},okp=false;
+   try{okp=extPick(fe,"hold")}catch(_h){}
+   if(okp){holdPickUntil=Date.now()+1200;try{navigator.vibrate&&navigator.vibrate(12)}catch(_v){}}
+   return
+  }
   var sp=spread();if(!sp.parts.length)return;
   var p=posAt(sp,G.x,G.y);if(!p)return;
   var t=tokenS(sp,p.i);if(!t)return;
@@ -5456,6 +5467,7 @@ body.gf-hl-on #gf-back-btn,body.gf-hl-on #gfm-back{display:none!important;pointe
  function blockEv(e){if(sel&&sel.active){e.stopPropagation();if(e.cancelable)e.preventDefault();return true}return false}
  /* pointer move / lift / cancel arrive through #gf-hl-early, which runs before every other handler in the app */
  window.gfHlEarly=function(e){
+ if(Date.now()<holdPickUntil&&(e.type==="pointerup"||e.type==="click"||e.type==="touchend"||e.type==="mouseup")){var tb=e.target;if(!(tb&&tb.closest&&tb.closest("#gf-hl-bar,#gf-ext-banner"))){e.stopImmediatePropagation();if(e.cancelable)e.preventDefault();return}}
   if(ext&&e.type==="click"){var xc=false;try{xc=extClick(e)}catch(_c){}if(xc)return}
   if(ext){if(e.type==="pointerdown"){extDown(e);return}if(e.type==="pointerup"){var xh=false;try{xh=extUp(e)}catch(_x){}if(xh){e.stopImmediatePropagation();if(e.cancelable)e.preventDefault();return}}}
   if(e.type==="pointermove"){
@@ -8768,7 +8780,7 @@ body #gf-search-bar{border-bottom:none!important;border-top:1px solid rgba(198,1
 </script>
 
 <script id="gf-corner-tap-js">
-/* Corner double-tap: top-left → index, top-right → search, bottom-left → pages bar, bottom-right → bookmark toggle */
+/* Corner double-tap: top-left → index, top-right → bookmark toggle, bottom-left → search, bottom-right → pages bar */
 (function(){
   var ZONE=90,GAP=290,DRIFT=72;
   var st={tl:null,tr:null,bl:null,br:null};/* {t,x,y} */
