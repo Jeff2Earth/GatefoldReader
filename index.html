@@ -393,7 +393,7 @@ Third-party libraries remain subject to their own licenses.
     <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
       <div style="min-width:0;padding-right:10px;">
         <strong style="display:block;color:var(--gilt);font-size:16px;letter-spacing:.03em;">Gatefold Reader</strong>
-        <span style="display:block;margin-top:4px;font-size:12px;color:#eee7d5;">Version 1.5.1 · The Classic Edition · web 12/31-b</span>
+        <span style="display:block;margin-top:4px;font-size:12px;color:#eee7d5;">Version 1.5.1 · The Classic Edition · web 12/31-c</span>
       </div>
       <button id="gf-settings-close" type="button" aria-label="Close settings" style="width:36px;height:36px;border-radius:12px;border:1px solid rgba(198,161,91,.3);background:rgba(255,255,255,.05);color:#eee7d5;font-size:18px;">×</button>
     </div>
@@ -8997,14 +8997,20 @@ body #gf-search-bar{border-bottom:none!important;border-top:1px solid rgba(198,1
  var st=document.createElement('style');
  st.textContent='#gf-bookmark-rail{transition:opacity .8s ease .25s}#gf-bookmark-rail.gf-bm-turn{opacity:0!important;transition:none!important}#gf-bookmark-rail .gf-bookmark-tab.gf-bm-hid{opacity:0!important;transition:none!important}#gf-bookmark-rail.gf-bm-fadein .gf-bookmark-tab:not(.gf-bm-hid){transition:opacity .8s ease .25s!important}';
  document.head.appendChild(st);
+ /* Measured once per screen size/layout (it used to add and measure a node 33 times a second, forcing a re-layout during every page turn). */
+ var _stK='',_stV=0,RC=new Map(),OF=new WeakMap();
+ function rect(e){var r=RC.get(e);if(!r){r=e.getBoundingClientRect();RC.set(e,r)}return r}
  function safeTop(){
+  var key=innerWidth+'x'+innerHeight+(document.body.classList.contains('gf-folded-layout')?'f':'');
+  if(key===_stK)return _stV;
   var p=document.createElement('div');p.style.cssText='position:fixed;top:env(safe-area-inset-top,0px);left:0;width:1px;height:1px;visibility:hidden;pointer-events:none';
   document.body.appendChild(p);var t=p.getBoundingClientRect().top;document.body.removeChild(p);
-  return document.body.classList.contains('gf-folded-layout')?Math.max(0,t-50):t
+  _stV=document.body.classList.contains('gf-folded-layout')?Math.max(0,t-50):t;_stK=key;return _stV
  }
  function stop(e){e.stopPropagation()}
  function mount(){
   rail=rail||document.getElementById('gf-bookmark-rail');if(!rail)return null;
+  if(seen&&rail.parentNode&&rail.parentNode.classList&&rail.parentNode.classList.contains('stf__block'))return rail.parentNode;
   if(!home&&rail.parentNode&&rail.parentNode.className!==undefined&&!rail.parentNode.classList.contains('stf__block')){home=rail.parentNode;homeNext=rail.nextSibling;
    /* the page-flip engine listens for touches on the block: tab touches must not start a page drag */
    rail.addEventListener('touchstart',stop);rail.addEventListener('mousedown',stop)}
@@ -9024,7 +9030,7 @@ body #gf-search-bar{border-bottom:none!important;border-top:1px solid rgba(198,1
  var downAt=0,hidSince=0,lastKey='',lastMove=0,seenAt=0,raf=0,NUM='(-?\\d+(?:\\.\\d+)?(?:e[+-]?\\d+)?)px',RX=new RegExp(NUM+'\\s+'+NUM,'g');
  /* The turning page keeps a cut-out (clip-path) of the part already peeled away. As soon as that cut-out uncovers any pixel of a tab, hide the whole rail at once (the tabs belong to the page being turned). */
  function exposed(blk){
-  var el=null,c=blk.children,rr=rail.getBoundingClientRect();
+  var el=null,c=blk.children,rr=rect(rail);
   for(var i=0;i<c.length;i++){var z=c[i].style&&c[i].style.zIndex;if((z==='3'||z==='2')&&c[i].classList.contains('gf-page-right')&&/^polygon\(/.test(c[i].style.clipPath||'')){var q=c[i].getBoundingClientRect();if(q.left<=rr.left+rr.width/2&&q.right>=rr.left+rr.width/2&&q.top<=rr.top+rr.height/2&&q.bottom>=rr.top+rr.height/2){el=c[i];break}}}
   if(!el){if(rail.style.clipPath){rail.style.clipPath='';rail.style.webkitClipPath=''}return 0}
   var er=el.getBoundingClientRect(),P=[],m;RX.lastIndex=0;
@@ -9034,7 +9040,7 @@ body #gf-search-bar{border-bottom:none!important;border-top:1px solid rgba(198,1
   var dx=er.left-rr.left,dy=er.top-rr.top,cp=el.style.clipPath.replace(RX,function(mm,a,b){return (parseFloat(a)+dx).toFixed(2)+'px '+(parseFloat(b)+dy).toFixed(2)+'px'});
   rail.style.clipPath=cp;rail.style.webkitClipPath=cp;
   var tabs=rail.children;
-  for(var t=0;t<tabs.length;t++){var r=tabs[t].getBoundingClientRect();if(!r.width)continue;var tot=0,hid=0;
+  for(var t=0;t<tabs.length;t++){var r=rect(tabs[t]);if(!r.width)continue;var tot=0,hid=0;
    for(var gx=0;gx<=4;gx++)for(var gy=0;gy<=4;gy++){tot++;if(!vis(r.left+r.width*gx/4,r.top+r.height*gy/4))hid++}
    /* each tab goes on its own, when about a third of it has been peeled away */
    if(hid/tot>=0.35){rail.classList.remove('gf-bm-fadein');tabs[t].classList.add('gf-bm-hid');if(!hidSince)hidSince=Date.now()}}
@@ -9045,17 +9051,17 @@ body #gf-search-bar{border-bottom:none!important;border-top:1px solid rgba(198,1
  var TX=/translate3d\((-?[\d.e+-]+)px,\s*(-?[\d.e+-]+)px[^)]*\)\s*rotate\((-?[\d.e+-]+)rad\)/;
  function covered(blk){
   var f=flipEl(blk);if(!f)return;var cpv=f.style.clipPath||'',tf=TX.exec(f.style.transform||'');if(!/^polygon\(/.test(cpv)||!tf)return;
-  var P=[],m,br=blk.getBoundingClientRect(),tx=+tf[1],ty=+tf[2],a=+tf[3],ca=Math.cos(a),sa=Math.sin(a);RX.lastIndex=0;
-  while((m=RX.exec(cpv))){var x=parseFloat(m[1]),y=parseFloat(m[2]);P.push([br.left+f.offsetLeft+tx+x*ca-y*sa,br.top+f.offsetTop+ty+x*sa+y*ca])}
+  var fo=OF.get(f);if(!fo){fo=[f.offsetLeft,f.offsetTop];OF.set(f,fo)}var P=[],m,br=rect(blk),tx=+tf[1],ty=+tf[2],a=+tf[3],ca=Math.cos(a),sa=Math.sin(a);RX.lastIndex=0;
+  while((m=RX.exec(cpv))){var x=parseFloat(m[1]),y=parseFloat(m[2]);P.push([br.left+fo[0]+tx+x*ca-y*sa,br.top+fo[1]+ty+x*sa+y*ca])}
   if(P.length<3)return;
   function inside(x,y){var n=0;for(var i=0,j=P.length-1;i<P.length;j=i++){var xi=P[i][0],yi=P[i][1],xj=P[j][0],yj=P[j][1];if(((yi>y)!==(yj>y))&&(x<(xj-xi)*(y-yi)/(yj-yi)+xi))n++}return n%2===1}
   var tabs=rail.children;
-  for(var t=0;t<tabs.length;t++){var r=tabs[t].getBoundingClientRect();if(!r.width||tabs[t].classList.contains('gf-bm-hid'))continue;var tot=0,hit=0;
+  for(var t=0;t<tabs.length;t++){var r=rect(tabs[t]);if(!r.width||tabs[t].classList.contains('gf-bm-hid'))continue;var tot=0,hit=0;
    for(var gx=0;gx<=4;gx++)for(var gy=0;gy<=4;gy++){tot++;if(inside(r.left+r.width*gx/4,r.top+r.height*gy/4))hit++}
    if(hit/tot>=0.35){rail.classList.remove('gf-bm-fadein');tabs[t].classList.add('gf-bm-hid');if(!hidSince)hidSince=Date.now()}}
  }
  function loop(){raf=0;if(!seen)return;var b=document.querySelector('.stf__block');if(b&&rail){try{exposed(b);covered(b)}catch(_){}}raf=requestAnimationFrame(loop)}
- function release(){tt=0;seen=false;hidSince=0;if(rail){
+ function release(){tt=0;seen=false;hidSince=0;RC.clear();if(rail){
   rail.classList.remove('gf-bm-turn');rail.style.clipPath='';rail.style.webkitClipPath='';
   var any=rail.querySelector('.gf-bm-hid');
   if(any){rail.classList.add('gf-bm-fadein');void rail.offsetWidth;var hs=rail.querySelectorAll('.gf-bm-hid');for(var i=0;i<hs.length;i++)hs[i].classList.remove('gf-bm-hid');setTimeout(function(){rail.classList.remove('gf-bm-fadein')},1400)}
@@ -9065,8 +9071,9 @@ body #gf-search-bar{border-bottom:none!important;border-top:1px solid rgba(198,1
    var blk=mount();if(!blk||!rail)return;
    var f=flipEl(blk),mv=false,now=Date.now();
    if(f){var q=f.getBoundingClientRect(),key=Math.round(q.left)+','+Math.round(q.top)+','+Math.round(q.width)+','+Math.round(q.height);if(key!==lastKey){lastKey=key;lastMove=now}mv=now-lastMove<250||(downAt&&now-downAt<15000)}
+   if(!mv&&!seen&&RC.size)RC.clear();
    if(mv){
-    if(!seen)seenAt=now;
+    if(!seen){seenAt=now;RC.clear()}
     seen=true;if(tt){clearTimeout(tt);tt=0}
     if(!raf)raf=requestAnimationFrame(loop);
     if(now-seenAt>4000){release();return}
